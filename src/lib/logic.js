@@ -38,8 +38,10 @@ export function docsFor(state){
 
 /* Upcoming official deadlines from the plan (saved programmes, their scholarships and the student's own entries). */
 export function upcoming(state){
-  return buildPlan(state).filter(x => x.kind === 'official' && !x.info && !x.missed && !isDone(state, x) && daysLeft(x.date) >= 0)
-    .map(x => ({key:x.id, title:x.title, date:x.date, approx:x.approx, src:x.src}));
+  // A saved programme the student already marked "submitted" (or with an answer) needs no more deadline reminders.
+  const submitted = new Set(state.apps.filter(a => a.programId && a.status && a.status !== 'prep').map(a => a.programId));
+  return buildPlan(state).filter(x => x.kind === 'official' && !x.info && !x.missed && !isDone(state, x) && daysLeft(x.date) >= 0 && !(x.program && submitted.has(x.program)))
+    .map(x => ({key:x.id, title:x.title, date:x.date, approx:x.approx, src:x.src, program:x.program || null}));
 }
 
 /* In-app reminders: the reminder ladder applied to real dates, plus missing documents and the weekly check-in. */

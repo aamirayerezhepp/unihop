@@ -28,3 +28,6 @@ services:
         value: https://unihop-88ba6.web.app,https://unihop-88ba6.firebaseapp.com
       - key: KOYAN_HASH_SALT
         generateValue: true
+      # The same value as the GitHub secret UNSUBSCRIBE_SECRET: it signs the unsubscribe links in reminder emails.
+      - key: UNSUBSCRIBE_SECRET
+        sync: false

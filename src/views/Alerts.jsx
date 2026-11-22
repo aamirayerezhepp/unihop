@@ -2,10 +2,11 @@ import { useApp } from '../state/AppState.jsx';
 import { Cabinet, PageHead } from '../components/Shell.jsx';
 import { alerts } from '../lib/logic.js';
 import { daysWord, fmtDate } from '../lib/dates.js';
+import MailSettings from '../components/MailSettings.jsx';
 
 const STAGES = ['d30', 'd14', 'd7', 'd3', 'd1', 'day', 'after'];
 
-/* "Кабинет · Уведомления": the reminder ladder applied to the student's real dates. In-app only for now. */
+/* "Кабинет · Уведомления": the reminder ladder applied to the student's real dates, and email reminder settings. */
 export default function Alerts(){
   const { state, t, L, lang } = useApp();
   const list = alerts(state);
@@ -32,6 +33,8 @@ export default function Alerts(){
           );
         }) : <p className="muted">{t('alerts.empty')}</p>}
       </section>
+
+      <MailSettings />
 
       <section className="card">
         <div className="card-h"><h2>{t('alerts.ladderH')}</h2><span className="small muted">{t('alerts.ladderSub')}</span></div>

@@ -7,6 +7,7 @@ import { randomBytes } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { createKoyan, DEFAULTS } from './src/core.js';
 import { firestoreStore, memoryStore } from './store.js';
+import { createUnsubscribe, firestoreUnsubscribe } from './unsubscribe.js';
 
 const env = process.env;
 const LOCAL = process.argv.includes('--local');
@@ -34,7 +35,7 @@ const cfg = {
 
 /* Firebase: verify Google sign-in (needs only the project id) and, with a service account, count limits in Firestore. */
 const projectId = env.FIREBASE_PROJECT_ID || 'unihop-88ba6';
-let verifyGoogle = async () => { throw new Error('auth unavailable'); }, store = memoryStore();
+let verifyGoogle = async () => { throw new Error('auth unavailable'); }, store = memoryStore(), unsubDb = null;
 try {
   const { initializeApp, cert } = await import('firebase-admin/app');
   const { getAuth } = await import('firebase-admin/auth');
@@ -45,6 +46,7 @@ try {
   if (credential) {
     const { getFirestore, FieldValue } = await import('firebase-admin/firestore');
     store = firestoreStore(getFirestore(), FieldValue);
+    unsubDb = firestoreUnsubscribe(getFirestore());
   }
 } catch (e) {
   console.error('firebase setup failed:', e.code || e.message);
@@ -61,13 +63,19 @@ const verifyToken = async t => devToken && t === devToken ? {uid:'local-test', f
 
 const log = e => console.log(JSON.stringify(e));   // counters and codes only — never message text
 const handle = createKoyan(cfg, {kb, store, verifyToken, log});
+const unsubscribe = createUnsubscribe({secret:env.UNSUBSCRIBE_SECRET || '', db:unsubDb, log});
 
 /* Minimal Express-like wrapper around Node's request/response. */
 const server = http.createServer((req, res) => {
   const path = (req.url || '/').split('?')[0];
   if (req.method === 'GET' && path === '/health') {
     res.setHeader('Content-Type', 'application/json');
-    return res.end(JSON.stringify({ok:true, configured:!!(cfg.enabled && cfg.apiKey), model:cfg.model, limits:store.kind, data:kb.built}));
+    return res.end(JSON.stringify({ok:true, configured:!!(cfg.enabled && cfg.apiKey), model:cfg.model, limits:store.kind, data:kb.built,
+      unsubscribe:!!(env.UNSUBSCRIBE_SECRET && unsubDb)}));
+  }
+  if (path === '/unsubscribe' && (req.method === 'GET' || req.method === 'POST')) {
+    req.resume();   // the one-click POST body ("List-Unsubscribe=One-Click") is not needed
+    return unsubscribe(req, res, new URL(req.url, 'http://localhost'));
   }
   if (path !== '/') { res.statusCode = 404; return res.end(); }
   let size = 0, data = '';

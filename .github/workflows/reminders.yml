@@ -1,0 +1,57 @@
+# Daily email reminders (scripts/send-reminders.js). 04:00 UTC = 09:00 in Almaty.
+# Scheduled runs stay in DRY_RUN (nothing is sent) until the repository variable REMINDERS_LIVE is set to 1
+# (Settings → Secrets and variables → Actions → Variables). Manual runs choose DRY_RUN themselves.
+name: Email reminders
+
+on:
+  schedule:
+    - cron: "0 4 * * *"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "DRY_RUN: 1 = только лог, ничего не отправлять; 0 = отправить письма"
+        type: choice
+        options: ["1", "0"]
+        default: "1"
+      force_weekly:
+        description: "Считать сегодня днём сводки (для проверки)"
+        type: choice
+        options: ["0", "1"]
+        default: "0"
+      log_text:
+        description: "Печатать тексты писем в лог (лог публичного репозитория виден всем)"
+        type: choice
+        options: ["0", "1"]
+        default: "0"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: email-reminders
+  cancel-in-progress: false
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --omit=dev --no-audit --no-fund
+      - name: Send reminders
+        run: node scripts/send-reminders.js
+        env:
+          TZ: Asia/Almaty
+          DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run || (vars.REMINDERS_LIVE == '1' && '0' || '1') }}
+          FORCE_WEEKLY: ${{ github.event_name == 'workflow_dispatch' && inputs.force_weekly || '0' }}
+          LOG_TEXT: ${{ github.event_name == 'workflow_dispatch' && inputs.log_text || '0' }}
+          MAIL_TRANSPORT: gmail
+          MAX_PER_RUN: "400"
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          GMAIL_USER: ${{ secrets.GMAIL_USER }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+          UNSUBSCRIBE_SECRET: ${{ secrets.UNSUBSCRIBE_SECRET }}
