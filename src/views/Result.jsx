@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useApp } from '../state/AppState.jsx';
 import { go } from '../hooks/useHashRoute.js';
 import { Public, NeedProfile } from '../components/Shell.jsx';
@@ -11,6 +11,7 @@ import { NOTES } from '../data/unis.js';
 import { findInCatalog } from '../data/catalog.js';
 import { profileFacts, optLabel } from '../data/questions.js';
 import { matchAll, suggestions, chances, programTitle, BASKET_SIZE } from '../lib/match.js';
+import { track, analyticsOn } from '../lib/analytics.js';
 
 const BASKETS = ['dream', 'real', 'safe'];
 
@@ -20,6 +21,12 @@ export default function Result(){
   const { state, startTest, addApp, update, askKoyan, t, L, lang } = useApp();
   const [applied, setApplied] = useState(false);
   const p = state.profile;
+  /* test_finish: sent once, when the student arrives here from the test */
+  useEffect(() => {
+    let fresh = false;
+    try { fresh = sessionStorage.getItem('unihop-test-finished') === '1'; sessionStorage.removeItem('unihop-test-finished'); } catch (e) { /* private mode */ }
+    if (fresh && p) { const m0 = matchAll(p), c0 = chances(p); track('test_finish', {verified:m0.fit.length + m0.money.length, preliminary:c0.total}); }
+  }, []);
   if (!p) return <Public hero={<section className="wrap hero"><NeedProfile textKey="needUnis" /></section>} />;
 
   const m = matchAll(p), pre = chances(p);
@@ -90,6 +97,8 @@ export default function Result(){
           </section>
         )}
         <div className="row"><a className="btn" href="#home">{t('result.cabinet')}</a><a className="btn ghost" href="#koyan">{t('askKoyan')}</a></div>
+        <Feedback />
+        {analyticsOn() && <p className="small muted">{t('an.note')}</p>}
       </div>
     </Public>
   );
@@ -130,6 +139,22 @@ function Baskets({ pre, onAdd, isAdded }){
           </div>
         );
       })}
+    </div>
+  );
+}
+
+/* "Was this useful?" 👍 / 👎 — asked once per browser tab session. */
+function Feedback(){
+  const { t } = useApp();
+  const [done, setDone] = useState(() => { try { return !!sessionStorage.getItem('unihop-feedback'); } catch (e) { return false; } });
+  const vote = value => { track('result_feedback', {value}); try { sessionStorage.setItem('unihop-feedback', value); } catch (e) { /* private mode */ } setDone(true); };
+  return (
+    <div className="row feedback" role="group" aria-label={t('fb.q')}>
+      {done ? <span className="bold" role="status">{t('fb.thanks')}</span> : <>
+        <span className="bold">{t('fb.q')}</span>
+        <button type="button" className="pill" onClick={() => vote('up')} aria-label={t('fb.up')}>👍</button>
+        <button type="button" className="pill" onClick={() => vote('down')} aria-label={t('fb.down')}>👎</button>
+      </>}
     </div>
   );
 }

@@ -9,11 +9,17 @@ import { go } from '../hooks/useHashRoute.js';
 import { googleEnabled, loadCloud } from '../lib/account.js';
 import { KOYAN_URL, koyanStatus, askKoyan as askKoyanApi } from '../lib/koyanClient.js';
 import { evaluate } from '../lib/match.js';
+import { track, initAnalytics } from '../lib/analytics.js';
 import { programById, LANGS } from '../data/programs.js';
 import { COUNTRIES, FIELDS } from '../data/reference.js';
 import { isCrisis, CRISIS_TEXT } from '../../server/src/crisis.js';
 import { letterPrompt, carePrompt } from '../../server/src/prompt.js';
 import { programText } from '../../server/src/retrieve.js';
+
+/* Remembers (in this browser only) that someone signed in with Google here, so Firebase loads on the next visit. */
+const SIGNED_KEY = 'unihop-google';
+const wasSignedIn = () => { try { return localStorage.getItem(SIGNED_KEY) === '1'; } catch (e) { return false; } };
+const markSignedIn = on => { try { if (on) localStorage.setItem(SIGNED_KEY, '1'); else localStorage.removeItem(SIGNED_KEY); } catch (e) { /* private mode */ } };
 
 /* Without the failed question at the end, so "Try again" doesn't repeat it. */
 const dropLastQuestion = (turns, text) => {
@@ -126,13 +132,17 @@ export function AppStateProvider({ children }){
     })();
   }, []);
 
-  useEffect(() => {
-    if (!googleEnabled()) return;
-    setAccount(a => ({...a, status:'loading'}));
-    let unsub = () => {};
-    loadCloud().then(c => {
+  useEffect(() => { initAnalytics(); }, []);
+
+  /* Firebase (~100 KB) is downloaded only when it is needed: for students who signed in before (to restore the session),
+     or when someone reaches for "Sign in with Google" (hover/focus/touch starts the download, the click signs in). */
+  const cloudPromise = useRef(null);
+  const startCloud = useCallback(() => {
+    if (cloudPromise.current) return cloudPromise.current;
+    cloudPromise.current = loadCloud().then(c => {
       gcloud.current = c;
-      unsub = c.onUser(async u => {
+      c.onUser(async u => {
+        markSignedIn(!!u);
         if (!u) { guid.current = null; setAccount({status:'signedOut', user:null, errKey:''}); return; }
         setAccount({status:'signedIn', user:{name:u.displayName || '', email:u.email || ''}, errKey:''});
         let saved = null;
@@ -142,24 +152,43 @@ export function AppStateProvider({ children }){
         // New account: keep what the student just did here, add their first name, and upload it.
         setState(prev => { const next = clone(prev); if (!next.name && u.displayName) next.name = u.displayName.split(' ')[0]; return next; });
       });
-    }).catch(() => setAccount({status:'off', user:null, errKey:''}));
-    return () => unsub();
+      return c;
+    }).catch(e => { cloudPromise.current = null; throw e; });
+    return cloudPromise.current;
+  }, []);
+  const prepareGoogle = useCallback(() => { if (googleEnabled()) startCloud().catch(() => {}); }, [startCloud]);
+
+  useEffect(() => {
+    if (!googleEnabled()) return;
+    const restore = () => { setAccount(a => ({...a, status:'loading'})); startCloud().catch(() => setAccount({status:'signedOut', user:null, errKey:''})); };
+    if (wasSignedIn()) return restore();
+    setAccount({status:'signedOut', user:null, errKey:''});
+    // Signed in before this version of the site: Firebase keeps the session in this IndexedDB database.
+    try {
+      if (indexedDB.databases) indexedDB.databases().then(dbs => { if (dbs.some(d => d.name === 'firebaseLocalStorageDb')) restore(); }).catch(() => {});
+    } catch (e) { /* no IndexedDB */ }
   }, []);
 
   const signInGoogle = useCallback(async () => {
-    if (!gcloud.current) return;
     setAccount(a => ({...a, errKey:''}));
-    try { await gcloud.current.signIn(); }
+    let c;
+    try { c = gcloud.current || await startCloud(); }
+    catch (e) { setAccount(a => ({...a, errKey:'acc.err'})); return; }
+    try {
+      if (await c.currentUser()) return;   // the session was just restored — no need for the Google window
+      await c.signIn(); track('sign_in');
+    }
     catch (e) {
       const code = (e && e.code) || '';
       if (code.includes('popup-closed') || code.includes('cancelled-popup')) return;
       setAccount(a => ({...a, errKey:code.includes('popup-blocked') ? 'acc.popup' : 'acc.err'}));
     }
-  }, []);
+  }, [startCloud]);
   /* Signing out also clears this browser, so the next person on a shared computer starts clean. */
   const signOutGoogle = useCallback(async () => {
     if (!gcloud.current) return;
     guid.current = null;
+    markSignedIn(false);
     await gcloud.current.signOut().catch(() => {});
     setState(prev => empty(prev.lang));
     setTest(null);
@@ -171,6 +200,7 @@ export function AppStateProvider({ children }){
   const startTest = useCallback(prefill => setTest({key:null, a:clone(prefill || freshAnswers(state))}), [state]);
   const finishTest = useCallback(a => {
     update(s => { s.profile = toProfile(a); });
+    try { sessionStorage.setItem('unihop-test-finished', '1'); } catch (e) { /* private mode */ }
     setTest(null);
     go('result');
   }, [update]);
@@ -182,7 +212,10 @@ export function AppStateProvider({ children }){
     const cur = DOC_STATES.indexOf(s.docs[id] || 'todo');
     s.docs[id] = DOC_STATES[(cur + 1) % DOC_STATES.length];
   }), [update]);
-  const addApp = useCallback(app => update(s => { s.apps.push({id:uid(), status:'prep', checks:{}, deadline:'', basket:'', kind:'uni', ...app}); }), [update]);
+  const addApp = useCallback(app => {
+    if ((app.kind || 'uni') === 'uni') track('program_save');
+    update(s => { s.apps.push({id:uid(), status:'prep', checks:{}, deadline:'', basket:'', kind:'uni', ...app}); });
+  }, [update]);
   const resetAll = useCallback(() => { setState(prev => empty(prev.lang)); setTest(null); }, []);
 
   /* ---- three assistants, one conversation each (kept in memory only):
@@ -197,6 +230,7 @@ export function AppStateProvider({ children }){
     const text = (raw || '').trim();
     const cur = chatsRef.current[mode];
     if (!text || cur.busy) return;
+    if (!retry) track('koyan_message', {mode:mode === 'koyan' ? 'chat' : mode});
     const setChat = fn => setChats(all => ({...all, [mode]:fn(all[mode])}));
     // A retry replaces the failed question instead of adding it twice.
     const base = retry ? dropLastQuestion(cur.turns, text) : cur.turns;
@@ -281,8 +315,8 @@ export function AppStateProvider({ children }){
     toggleTask, cycleDoc, addApp, resetAll,
     test, setTest, startTest, finishTest,
     chat, chats, chatAvail, sendChat, stopChat, chatDraft, setChatDraft, askKoyan,
-    account, signInGoogle, signOutGoogle
-  }), [state, update, mode, lang, t, L, setLang, toggleTask, cycleDoc, addApp, resetAll, test, startTest, finishTest, chat, chats, chatAvail, sendChat, stopChat, chatDraft, askKoyan, account, signInGoogle, signOutGoogle]);
+    account, signInGoogle, signOutGoogle, prepareGoogle
+  }), [state, update, mode, lang, t, L, setLang, toggleTask, cycleDoc, addApp, resetAll, test, startTest, finishTest, chat, chats, chatAvail, sendChat, stopChat, chatDraft, askKoyan, account, signInGoogle, signOutGoogle, prepareGoogle]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

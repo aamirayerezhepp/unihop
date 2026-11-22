@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="UniHop">
+  <rect width="64" height="64" rx="14" fill="#FFD23F"/>
+  <path d="M15 42 Q30 4 49 40" fill="none" stroke="#111318" stroke-width="5.5" stroke-linecap="round" stroke-dasharray="0.5 9"/>
+  <path d="M43 36 L49 42 L52 34" fill="none" stroke="#111318" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="15" cy="42" r="7" fill="#2340E0" stroke="#111318" stroke-width="3"/>
+</svg>

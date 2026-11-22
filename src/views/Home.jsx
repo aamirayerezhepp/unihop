@@ -1,16 +1,18 @@
-import { useState } from 'react';
+import { lazy, Suspense } from 'react';
 import { useApp } from '../state/AppState.jsx';
-import { Public, Cabinet, PageHead } from '../components/Shell.jsx';
+import { Public } from '../components/Shell.jsx';
 import Koyan from '../components/Koyan.jsx';
 import TestCard from '../components/TestCard.jsx';
-import { BASKETS, PRESETS, STATUSES, CHECKS } from '../data/reference.js';
-import { buildPlan, docsFor, fittingGrants, upcoming, isDone } from '../lib/logic.js';
-import { planFocus } from '../lib/plan.js';
-import { daysLeft, daysWord, fmtDate, fmtShort } from '../lib/dates.js';
+import Loading from '../components/Loading.jsx';
+import { PRESETS } from '../data/reference.js';
+import { analyticsOn } from '../lib/analytics.js';
+
+/* The personal-account home is loaded only after the test; a first visit downloads just the landing page. */
+const Dashboard = lazy(() => import('./Dashboard.jsx'));
 
 export default function Home(){
   const { state } = useApp();
-  return state.profile ? <Dashboard /> : <Landing />;
+  return state.profile ? <Suspense fallback={<Loading />}><Dashboard /></Suspense> : <Landing />;
 }
 
 /* First visit: design C's landing with the test right in the hero. Kept short on purpose. */
@@ -19,7 +21,7 @@ function Landing(){
   const hero = (
     <section className="wrap hero">
       <div className="hero-text">
-        <div className="kchip"><Koyan pose="joy" size={56} /><span>{t('land.chip')}</span></div>
+        <div className="kchip"><Koyan pose="joy" size={56} priority /><span>{t('land.chip')}</span></div>
         <h1>{t('land.h1')}</h1>
         <p className="lead">{t('land.lead')}</p>
         <span className="bold">{t('land.meta')}</span>
@@ -59,83 +61,7 @@ function Landing(){
         </div>
       </section>
 
-      <footer className="wrap foot">{t('land.foot')}</footer>
+      <footer className="wrap foot">{t('land.foot')}{analyticsOn() && <><br />{t('an.note')}</>}</footer>
     </Public>
-  );
-}
-
-/* Personal account home, after the test: the "Кабинет · Главная" design, trimmed. */
-function Dashboard(){
-  const { state, t, L, lang, toggleTask } = useApp();
-  const [justDone, setJustDone] = useState([]);
-  const p = state.profile, plan = buildPlan(state).filter(x => !x.info);
-  const doneN = plan.filter(x => isDone(state, x)).length, pct = plan.length ? Math.round(doneN / plan.length * 100) : 0;
-  const up = upcoming(state), docs = docsFor(state);
-  const nearest = up[0], nd = nearest ? daysLeft(nearest.date) : null;
-  let sub = nearest ? (nd === 0 ? t('dash.nearestToday') : t('dash.nearest', daysWord(nd, lang))) : t('dash.noDeadlines');
-  if (nearest && nd <= 30 && docs.done < docs.total) sub += t('dash.missing', docs.total - docs.done);
-  const baskets = k => state.apps.filter(a => a.basket === k).length;
-  const focus = planFocus(state, plan);
-  const week = plan.filter(x => !x.missed && (!isDone(state, x) || justDone.includes(x.id))).slice(0, 4);
-  const tip = week.some(x => /recs/.test(x.id)) ? t('dash.tipRecs') : t('dash.tip');
-  const tick = x => { if (!justDone.includes(x.id)) setJustDone([...justDone, x.id]); toggleTask(x.id, x.alias); };
-
-  return (
-    <Cabinet>
-      <PageHead pose="joy" title={t('dash.hi', state.name)} sub={sub} />
-
-      <div className="tiles">
-        <a className="tile" href="#list"><span className="tile-l">{t('tile.list')}</span><b>{state.apps.length}</b><span className="tile-s">{t('tile.listSub', baskets('dream'), baskets('real'), baskets('safe'))}</span></a>
-        <a className="tile" href="#docs"><span className="tile-l">{t('tile.docs')}</span><b>{docs.done} / {docs.total}</b><div className="progress"><span style={{width:(docs.total ? docs.done / docs.total * 100 : 0) + '%'}} /></div></a>
-        <a className="tile" href="#plan"><span className="tile-l">{t('tile.plan')}</span><b>{pct}%</b><span className="tile-s">{t('tile.planSub', doneN, plan.length)}</span></a>
-        <a className="tile yellow" href="#grants"><span className="tile-l">{t('tile.grants')}</span><b>{fittingGrants(p).length}</b><span className="tile-s bold">{t('look')} →</span></a>
-      </div>
-
-      <div className="two">
-        <section className="card">
-          <div className="card-h"><h2>{t('dash.deadlines')}</h2><a href="#plan" className="bold small">{t('dash.allPlan')}</a></div>
-          {up.length ? up.slice(0, 4).map(u => {
-            const d = daysLeft(u.date);
-            return (
-              <div key={u.key} className="drow">
-                <span className={'dchip' + (d <= 14 ? ' urgent' : '')}>{d === 0 ? t('today') : daysWord(d, lang)}</span>
-                <div className="grow"><b>{L(u.title)}</b><span className="small muted">{u.approx ? '≈ ' : ''}{fmtDate(u.date, lang)}</span></div>
-              </div>
-            );
-          }) : <p className="muted">{t('dash.noDeadlines')}</p>}
-        </section>
-
-        <section className="card">
-          <div className="card-h"><h2>{t('dash.week')}</h2></div>
-          {week.length ? week.map(x => (
-            <label key={x.id} className="checkrow">
-              <input type="checkbox" checked={isDone(state, x)} onChange={() => tick(x)} />
-              <span className={isDone(state, x) ? 'struck' : ''}>{L(x.title)}{x === focus.main && !isDone(state, x) ? <b className="blue"> · {t('plan.main')}</b> : null}</span>
-            </label>
-          )) : <p className="muted">{t('dash.weekDone')}</p>}
-          <div className="hint-row push"><Koyan pose="question" size={52} /><div className="bubble small">{tip}</div></div>
-        </section>
-      </div>
-
-      <section className="card">
-        <div className="card-h"><h2>{t('dash.list')}</h2><a href="#list" className="bold small">{t('dash.addProg')}</a></div>
-        {state.apps.length ? (
-          <div className="ltable">
-            <div className="lrow lhead"><span>{t('col.program')}</span><span>{t('col.basket')}</span><span>{t('col.status')}</span><span>{t('col.ready')}</span><span>{t('col.deadline')}</span></div>
-            {state.apps.map(a => (
-              <a key={a.id} className="lrow" href="#list">
-                <span className="lname"><b>{a.name}</b><span className="small muted">{a.kind === 'grant' ? t('apps.grant') : t('apps.uni')}</span></span>
-                <span>{a.basket ? <span className={'bchip ' + a.basket}>{L(BASKETS[a.basket])}</span> : <span className="muted">—</span>}</span>
-                <span className={a.status === 'sent' ? 'bold blue' : ''}>{L((STATUSES.find(s => s[0] === a.status) || STATUSES[0])[1])}</span>
-                <span>{CHECKS.filter(([k]) => a.checks && a.checks[k]).length} / {CHECKS.length}</span>
-                <span>{a.deadline ? fmtShort(a.deadline, lang) : '—'}</span>
-              </a>
-            ))}
-          </div>
-        ) : (
-          <div className="row"><p className="muted grow">{t('dash.listEmpty')}</p><a className="btn sm" href="#result">{t('dash.myChances')}</a></div>
-        )}
-      </section>
-    </Cabinet>
   );
 }

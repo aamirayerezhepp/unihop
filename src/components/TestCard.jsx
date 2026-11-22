@@ -1,6 +1,7 @@
 import { useApp } from '../state/AppState.jsx';
 import { visibleQuestions, optionsOf, answered, freshAnswers, OTHER_TESTS, GRADE_SYSTEMS, CURRENCIES } from '../data/questions.js';
 import Koyan from './Koyan.jsx';
+import { trackOnce } from '../lib/analytics.js';
 
 /* One question at a time; Қоян comments on the picked answer. Answers are kept when going back and forth.
    The step is stored as a question key, so questions that appear or disappear don't shift the position. */
@@ -15,6 +16,7 @@ export default function TestCard(){
   const isOn = v => q.multi ? (val || []).map(String).includes(String(v)) : String(val) === String(v);
   const set = patch => setTest({key:q.key, a:{...cur.a, ...patch}});
   const pick = v => {
+    trackOnce('test_start');
     if (!q.multi) return set({[q.key]:v});
     const prev = (val || []).filter(x => opts.some(o => String(o[0]) === String(x)));
     const only = q.only || [];
@@ -42,7 +44,7 @@ export default function TestCard(){
         {opts.map(([v, l]) => <button key={v} type="button" className="opt" aria-pressed={isOn(v)} onClick={() => pick(v)}>{L(l)}</button>)}
       </div>
       <Extra q={q} a={cur.a} set={set} />
-      <div className="hint-row"><Koyan pose="question" size={72} /><div className="bubble">{hint}</div></div>
+      <div className="hint-row"><Koyan pose="question" size={72} priority /><div className="bubble">{hint}</div></div>
       <div className="row between">
         <button type="button" className="linkbtn" onClick={() => go(idx - 1)} disabled={idx === 0}>{t('test.back')}</button>
         <button type="button" className="btn" onClick={next} disabled={!answered(q, cur.a)}>{last ? t('test.finish') : t('test.next')}</button>
