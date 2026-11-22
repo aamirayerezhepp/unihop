@@ -104,6 +104,8 @@ export const UNIS = [
   U('Bilkent University','tr','tr',3.5,ALL,'gov','tb'), U('Koç University','tr','tr',4,ALL,'low','merit'), U('Sabancı University','tr','tr',3.5,ALL,'low','merit')
 ];
 
+/* Which funding types fit the test's funding answer (full | partial | self). For self nothing is dropped:
+   the catalogue has no prices, so costly universities are marked "check the cost" instead. */
 export const FUND_OK = {
-  full:['aid','gov','free'], partial:['aid','gov','free','low'], mid:['aid','gov','free','low'], any:['aid','gov','free','low','paid']
+  full:['aid','gov','free'], partial:['aid','gov','free','low'], self:['aid','gov','free','low','paid']
 };

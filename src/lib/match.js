@@ -3,7 +3,7 @@
    Texts are {ru, kz, en} objects so the same result serves all three languages and the chat server. */
 import { PROGRAMS } from '../data/programs.js';
 import { LANGS } from '../data/programs.js';
-import { UNIS } from '../data/unis.js';
+import { UNIS, FUND_OK as UNI_FUND_OK } from '../data/unis.js';
 import { FIELDS, REGIONS, COUNTRIES } from '../data/reference.js';
 import { ieltsNum, fmtMoney, OTHER_TESTS } from '../data/questions.js';
 import { today, isoOf, fmtDate } from './dates.js';
@@ -234,9 +234,65 @@ export function suggestions(p){
 /* Universities from the catalogue in the chosen countries and field that have no verified programme yet. */
 export function unverified(p){
   const regs = p.regions || [];
-  const verifiedUnis = new Set(PROGRAMS.map(pr => pr.uni.toLowerCase()));
-  return UNIS.filter(u => (!regs.length || regs.includes('unsure') || regs.includes(u.r)) && (p.field === 'unsure' || u.f.includes('all') || u.f.includes(p.field)))
-    .filter(u => ![...verifiedUnis].some(v => v.includes(u.n.toLowerCase()) || u.n.toLowerCase().includes(v.split(' (')[0])));
+  return UNIS.filter(u => (!regs.length || regs.includes('unsure') || regs.includes(u.r)) && (!p.field || p.field === 'unsure' || u.f.includes('all') || u.f.includes(p.field)))
+    .filter(u => !isVerifiedUni(u.n));
+}
+
+/* A catalogue university that already has a verified programme is shown only once — as the verified programme. */
+const VERIFIED_UNIS = PROGRAMS.map(pr => pr.uni.toLowerCase());
+const isVerifiedUni = name => {
+  const n = name.toLowerCase();
+  return VERIFIED_UNIS.some(v => v.includes(n) || n.includes(v.split(' (')[0]));
+};
+
+/* ---------- Preliminary matching over the 140-university catalogue (src/data/unis.js) ----------
+   A rough estimate from the university's general selectivity (`sel`, 0–6) and funding type (`fund`),
+   not from the requirements of a specific programme. Points per answer are the calibration the first version
+   of the test used for the same `sel` scale; answers that test did not have get the value between
+   their neighbours, and missing or other-system answers get a cautious middle. */
+const P_GRADES = {high:4, mid:3, low:1.5};                 // "mostly 5s" / "4s and 5s" / "some 3s"
+const P_EXTRA = {olymp:3, project:2, none:0.5};            // olympiad prize / project or volunteering / nothing yet
+const MIDDLE = {grades:3, english:1.75, extra:1.25};
+
+function englishPoints(p){
+  const n = ieltsNum(p);
+  if (n !== null) return n >= 7.5 ? 3 : n >= 6.5 ? 2.5 : 1.5;  // first test: 7.5+ / 6.5–7.0 / 5.5–6.0
+  if (p.english === 'lt55') return 1;                           // between "5.5–6.0" (1.5) and "not taken" (0.5)
+  if (p.english === 'none') return Number(p.grade) <= 9 ? 1.5 : 0.5;  // younger students still have time
+  return MIDDLE.english;                                         // another certificate or no answer
+}
+
+/* The student's answers on the same 0–6 scale as `sel`. */
+export function studentScore(p){
+  if (!p) return (MIDDLE.grades + MIDDLE.english + MIDDLE.extra) / 2;
+  const grades = P_GRADES[p.grades] ?? MIDDLE.grades;
+  const extra = Array.isArray(p.extra) && p.extra.length ? Math.max(...p.extra.map(x => P_EXTRA[x] ?? MIDDLE.extra))
+    : typeof p.extra === 'string' ? (P_EXTRA[p.extra] ?? MIDDLE.extra) : MIDDLE.extra;
+  return (grades + englishPoints(p) + extra) / 2;
+}
+
+/* A good SAT raises the estimate for US universities only, and only when the US was chosen. */
+export const satBonus = p => (p.regions || []).some(r => r === 'us' || r === 'unsure') ? ({s1400:0.75, s1214:0.35}[p.sat] || 0) : 0;
+
+export const BASKET_SIZE = 6;
+
+/* Catalogue universities in the chosen countries and field, filtered by funding, in three baskets:
+   d = sel − score: d > 1 reach, −1 ≤ d ≤ 1 target, d < −1 safety; each basket sorted by closeness to the score. */
+export function chances(p){
+  const base = studentScore(p), sat = satBonus(p);
+  const ok = UNI_FUND_OK[p.funding] || UNI_FUND_OK.self;
+  const out = {dream:[], real:[], safe:[], score:base};
+  for (const u of unverified(p)) {
+    if (!ok.includes(u.fund)) continue;
+    const d = u.sel - (base + (u.r === 'us' ? sat : 0));
+    const item = {...u, d,
+      checkCost:p.funding === 'self' && (u.fund === 'paid' || u.fund === 'low'),   // no prices in the catalogue
+      freeOnly:p.funding === 'full' && u.fund === 'free'};                          // free tuition is not a full grant
+    (d > 1 ? out.dream : d < -1 ? out.safe : out.real).push(item);
+  }
+  for (const k of ['dream', 'real', 'safe']) out[k].sort((a, b) => Math.abs(a.d) - Math.abs(b.d) || a.n.localeCompare(b.n));
+  out.total = out.dream.length + out.real.length + out.safe.length;
+  return out;
 }
 
 export const programTitle = (pr, l) => `${pr.uni} — ${L(pr.name, l)}`;

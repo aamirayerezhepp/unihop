@@ -1,6 +1,12 @@
 /* Texts for the motivation-letter coach and the support chat (November 2026). Merged over the other dictionaries. */
 export const V3 = {
   ru:{
+    'pre.h':'Предварительный подбор', 'pre.note':'Оценка примерная, по общим данным вуза, а не по требованиям конкретной программы.',
+    'pre.dreamDesc':'Вуз заметно сложнее твоего примерного уровня.', 'pre.realDesc':'Сложность вуза близка к твоему примерному уровню.', 'pre.safeDesc':'Вуз заметно проще твоего примерного уровня.',
+    'pre.more':n => `Показать ещё (${n})`, 'pre.checkCost':'проверь стоимость', 'pre.freeOnly':'бесплатно только обучение — жильё за свой счёт',
+    'pre.empty':'В каталоге нет вузов этой группы под твои ответы.',
+    'pre.emptySafe':'В каталоге нет вузов этой группы под твои ответы: в нём в основном сильные вузы. Надёжные варианты ищи среди вузов твоей страны и программ без отбора.',
+    'lim.reasons':'Ограничили подбор:',
     'nav.letter':'Мотивационное письмо',
     'letter.h1':'Мотивационное письмо',
     'letter.sub':'Қоян поможет со структурой и разберёт твой черновик. Писать будешь ты сам — так требуют вузы, и только так письмо будет твоим.',
@@ -28,6 +34,12 @@ export const V3 = {
     'care.privacy':'Разговор хранится только в этой вкладке. Чтобы ответить, мы отправляем сообщение и твою последнюю самооценку на наш сервер и в Kimi (Moonshot AI); текст не сохраняем.'
   },
   kz:{
+    'pre.h':'Алдын ала іріктеу', 'pre.note':'Бағалау шамамен, нақты бағдарламаның талаптары бойынша емес, ЖОО-ның жалпы деректері бойынша жасалған.',
+    'pre.dreamDesc':'ЖОО сенің шамамен деңгейіңнен едәуір күрделі.', 'pre.realDesc':'ЖОО-ның күрделілігі сенің шамамен деңгейіңе жақын.', 'pre.safeDesc':'ЖОО сенің шамамен деңгейіңнен едәуір жеңіл.',
+    'pre.more':n => `Тағы көрсету (${n})`, 'pre.checkCost':'құнын тексер', 'pre.freeOnly':'тек оқу тегін — тұрғын үй өз есебіңнен',
+    'pre.empty':'Каталогта жауаптарыңа сай осы топтағы ЖОО жоқ.',
+    'pre.emptySafe':'Каталогта жауаптарыңа сай осы топтағы ЖОО жоқ: онда негізінен мықты ЖОО-лар. Сенімді нұсқаларды өз еліңнің ЖОО-лары мен іріктеусіз бағдарламалардан ізде.',
+    'lim.reasons':'Іріктеуді шектеді:',
     'nav.letter':'Мотивациялық хат',
     'letter.h1':'Мотивациялық хат',
     'letter.sub':'Қоян құрылымына көмектесіп, жобаңды талдайды. Хатты өзің жазасың — ЖОО-лар осыны талап етеді, сонда ғана хат сенікі болады.',
@@ -55,6 +67,12 @@ export const V3 = {
     'care.privacy':'Әңгіме тек осы бетте сақталады. Жауап беру үшін хабарламаңды және соңғы өзін-өзі бағалауыңды біздің серверге және Kimi-ге (Moonshot AI) жібереміз; мәтінді сақтамаймыз.'
   },
   en:{
+    'pre.h':'Preliminary matches', 'pre.note':'A rough estimate from the university\'s general data, not from the requirements of a specific programme.',
+    'pre.dreamDesc':'Noticeably more selective than your estimated level.', 'pre.realDesc':'Selectivity close to your estimated level.', 'pre.safeDesc':'Noticeably less selective than your estimated level.',
+    'pre.more':n => `Show more (${n})`, 'pre.checkCost':'check the cost', 'pre.freeOnly':'only tuition is free — you pay for housing',
+    'pre.empty':'No universities of this group in our catalogue for your answers.',
+    'pre.emptySafe':'No universities of this group in our catalogue for your answers: it is mostly selective universities. Look for safer options among universities in your country and programmes without selection.',
+    'lim.reasons':'Limited by:',
     'nav.letter':'Motivation letter',
     'letter.h1':'Motivation letter',
     'letter.sub':'Qoyan helps with structure and reviews your draft. You write it yourself — universities require that, and it\'s the only way the letter is truly yours.',

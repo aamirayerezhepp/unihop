@@ -7,18 +7,24 @@ import ProgramCard, { saveProgram } from '../components/ProgramCard.jsx';
 import { AccountOffer } from '../components/Account.jsx';
 import { REGIONS, FIELDS, UNI_COUNTRY } from '../data/reference.js';
 import { LANGS } from '../data/programs.js';
+import { NOTES } from '../data/unis.js';
+import { findInCatalog } from '../data/catalog.js';
 import { profileFacts, optLabel } from '../data/questions.js';
-import { matchAll, suggestions, unverified, programTitle } from '../lib/match.js';
+import { matchAll, suggestions, chances, programTitle, BASKET_SIZE } from '../lib/match.js';
 
-/* Matching result: programmes grouped by admission and funding fit, an honest note when the database is thin,
-   suggested changes the student can apply, and catalogue universities that are not verified yet. */
+const BASKETS = ['dream', 'real', 'safe'];
+
+/* Matching result: (a) verified programmes with admission and funding verdicts; (b) a preliminary estimate over the
+   140-university catalogue in three baskets; a short note on what limited the matches only when there are very few. */
 export default function Result(){
   const { state, startTest, addApp, update, askKoyan, t, L, lang } = useApp();
   const [applied, setApplied] = useState(false);
   const p = state.profile;
   if (!p) return <Public hero={<section className="wrap hero"><NeedProfile textKey="needUnis" /></section>} />;
 
-  const m = matchAll(p), sugs = suggestions(p), extra = unverified(p);
+  const m = matchAll(p), pre = chances(p);
+  const total = m.fit.length + m.money.length + pre.total;
+  const sugs = total < 5 ? suggestions(p).slice(0, 3) : [];
   const saved = r => state.apps.some(a => a.programId === r.pr.id);
   const onSave = r => saveProgram(addApp, r, lang);
   const onAsk = pr => askKoyan(t('card.askQ', programTitle(pr, lang)), pr.id);
@@ -27,7 +33,14 @@ export default function Result(){
   const apply = s => { update(st => { Object.assign(st.profile, s.patch); }); setApplied(true); };
   const sugText = s => s.kind === 'lang' ? t('sug.lang', L(LANGS[s.arg]), s.n) : s.kind === 'region' ? t('sug.region', L(REGIONS[s.arg].label), s.n)
     : s.kind === 'field' ? t('sug.field', s.n) : s.kind === 'local' ? t('sug.local', s.n) : t('sug.funding', s.n);
-  const few = m.fit.length < 2;
+  const reasons = [m.reasons.lang > 0 && t('lim.lang', m.reasons.lang), m.reasons.passed > 0 && t('lim.passed', m.reasons.passed)].filter(Boolean);
+
+  /* Catalogue names match catalog.js, so the deadline and the website come with "+ add to list". */
+  const isAdded = u => state.apps.some(a => a.name === u.n);
+  const onAdd = (u, basket) => {
+    const c = findInCatalog(u.n);
+    addApp({name:u.n, kind:'uni', basket, deadline:c ? c.date : '', url:c ? c.url : '', approx:c ? c.approx : false});
+  };
 
   const group = (key, list) => list.length > 0 && (
     <section className="stack" key={key}>
@@ -57,34 +70,66 @@ export default function Result(){
         <p className="muted measure">{t('result.note')}</p>
         {group('fit', m.fit)}
         {group('money', m.money)}
-        {few && (
+        {group('alt', m.alt)}
+        {pre.total > 0 && (
+          <section className="stack">
+            <div><h2>{t('pre.h')}</h2><p className="muted measure">{t('pre.note')}</p></div>
+            <Baskets pre={pre} onAdd={onAdd} isAdded={isAdded} />
+          </section>
+        )}
+        {total < 5 && (
           <section className="soft limits">
             <h2>{t('lim.h')}</h2>
-            <p>{m.pool ? t('lim.db', m.pool, field || '—', regs) : t('lim.none', field || '—', regs)}</p>
-            {(m.reasons.lang > 0 || m.reasons.passed > 0 || m.reasons.money > 0) && (
-              <ul>{m.reasons.lang > 0 && <li>{t('lim.lang', m.reasons.lang)}</li>}{m.reasons.passed > 0 && <li>{t('lim.passed', m.reasons.passed)}</li>}{m.reasons.money > 0 && <li>{t('lim.money', m.reasons.money)}</li>}</ul>
-            )}
+            <p>{m.pool ? t('lim.db', m.pool, field || '—', regs) : t('lim.none', field || '—', regs)}{reasons.length ? ` ${t('lim.reasons')} ${reasons.join('; ')}.` : ''}</p>
             {sugs.length > 0 && (
-              <>
-                <b>{t('lim.try')}</b>
-                <ul className="sugs">{sugs.map((s, i) => (
-                  <li key={i}><span className="grow">{sugText(s)}</span>{s.patch && <button type="button" className="btn ghost sm" onClick={() => apply(s)}>{t('lim.apply')}</button>}</li>
-                ))}</ul>
-              </>
+              <ul className="sugs">{sugs.map((s, i) => (
+                <li key={i}><span className="grow">{sugText(s)}</span>{s.patch && <button type="button" className="btn ghost sm" onClick={() => apply(s)}>{t('lim.apply')}</button>}</li>
+              ))}</ul>
             )}
             {applied && <p className="small bold" role="status">{t('lim.applied')}</p>}
           </section>
         )}
-        {group('alt', m.alt)}
-        {extra.length > 0 && (
-          <details className="card catalog">
-            <summary className="bold">{t('lim.catalog', extra.length)}</summary>
-            <p className="small muted">{t('lim.catalogNote')}</p>
-            <ul className="cols">{extra.map(u => <li key={u.n}>{u.n} · {L(UNI_COUNTRY[u.c])}</li>)}</ul>
-          </details>
-        )}
         <div className="row"><a className="btn" href="#home">{t('result.cabinet')}</a><a className="btn ghost" href="#koyan">{t('askKoyan')}</a></div>
       </div>
     </Public>
+  );
+}
+
+/* Three compact columns: name, country, one funding line, "+ add to list"; six per basket, the rest behind "Show more". */
+function Baskets({ pre, onAdd, isAdded }){
+  const { t, L } = useApp();
+  const [open, setOpen] = useState({});
+  return (
+    <div className="grid3">
+      {BASKETS.map(key => {
+        const list = pre[key], shown = open[key] ? list : list.slice(0, BASKET_SIZE);
+        return (
+          <div key={key} className={'res ' + key}>
+            <span className="label">{t('res.' + key)}</span>
+            <p className="muted">{t('pre.' + key + 'Desc')}</p>
+            {list.length ? (
+              <ul>
+                {shown.map(u => (
+                  <li key={u.n}>
+                    <div className="grow">
+                      <b>{u.n} · {L(UNI_COUNTRY[u.c])}</b>
+                      <span className="muted">{L(NOTES[u.note])}{u.checkCost ? ` · ${t('pre.checkCost')}` : ''}{u.freeOnly ? ` · ${t('pre.freeOnly')}` : ''}</span>
+                    </div>
+                    {isAdded(u)
+                      ? <span className="added">{t('res.added')}</span>
+                      : <button type="button" className="addbtn" onClick={() => onAdd(u, key)}>{t('res.add')}</button>}
+                  </li>
+                ))}
+              </ul>
+            ) : <p className="small muted">{key === 'safe' ? t('pre.emptySafe') : t('pre.empty')}</p>}
+            {list.length > BASKET_SIZE && (
+              <button type="button" className="morebtn" aria-expanded={!!open[key]} onClick={() => setOpen({...open, [key]:!open[key]})}>
+                {open[key] ? t('res.collapse') : t('pre.more', list.length - BASKET_SIZE)}
+              </button>
+            )}
+          </div>
+        );
+      })}
+    </div>
   );
 }
