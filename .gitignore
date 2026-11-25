@@ -9,3 +9,6 @@ server/.env
 server/.dev-token
 server/test/live-report.md
 dist-artifact
+# Ключи сервисного аккаунта Firebase — никогда в репозиторий
+*-firebase-adminsdk-*.json
+service-account*.json

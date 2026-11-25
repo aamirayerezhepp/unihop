@@ -1,0 +1,2 @@
+# Shell scripts keep LF line endings on every OS, otherwise bash fails on Windows-style line ends
+*.sh text eol=lf
