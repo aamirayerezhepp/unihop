@@ -34,7 +34,7 @@ export default function Dashboard(){
         <a className="tile" href="#plan"><span className="tile-l">{t('tile.plan')}</span><b>{pct}%</b><span className="tile-s">{t('tile.planSub', doneN, plan.length)}</span></a>
         <a className="tile yellow" href="#grants"><span className="tile-l">{t('tile.grants')}</span><b>{fittingGrants(p).length}</b><span className="tile-s bold">{t('look')} →</span></a>
         <a className="tile" href="#news"><span className="tile-l">{t('tile.news')}</span><b>{upcomingNews().length}</b><span className="tile-s bold">{t('nav.news')} →</span></a>
-        <a className="tile" href="#unis"><span className="tile-l">{t('tile.unis')}</span><b>10 000+</b><span className="tile-s bold">{t('nav.unis')} →</span></a>
+        <a className="tile" href="#unis"><span className="tile-l">{t('tile.unis')}</span><b>30 000+</b><span className="tile-s bold">{t('nav.unis')} →</span></a>
       </div>
 
       <div className="two">

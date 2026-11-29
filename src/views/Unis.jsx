@@ -24,7 +24,7 @@ export default function Unis(){
     return c => { try { return (dn && dn.of(c.toUpperCase())) || c.toUpperCase(); } catch (e) { return c.toUpperCase(); } };
   }, [lang]);
 
-  const rows = useMemo(() => WORLD.map(([n, c, d]) => ({n, c, d, s:fold(n + ' ' + d)})), []);
+  const rows = useMemo(() => WORLD.map(([n, c, d = '', logo = '']) => ({n, c, d, logo, s:fold(n + ' ' + d)})), []);
   const countries = useMemo(() => {
     const count = {};
     for (const r of rows) count[r.c] = (count[r.c] || 0) + 1;
@@ -39,7 +39,7 @@ export default function Unis(){
   const added = r => state.apps.some(a => a.name === r.n);
   const add = r => {
     const c = findInCatalog(r.n);
-    addApp({name:r.n, kind:'uni', deadline:c ? c.date : '', url:c ? c.url : 'https://' + r.d, approx:c ? c.approx : false});
+    addApp({name:r.n, kind:'uni', deadline:c ? c.date : '', url:c ? c.url : r.d ? 'https://' + r.d : '', approx:c ? c.approx : false});
   };
   const pickCountry = c => { setCc(c); setShown(PAGE); };
 
@@ -68,10 +68,10 @@ export default function Unis(){
         <ul className="unilist">
           {list.slice(0, shown).map(r => (
             <li key={r.c + r.n}>
-              <UniLogo name={r.n} domain={r.d} size={36} />
+              <UniLogo name={r.n} domain={r.d} logo={r.logo} size={36} />
               <div className="grow">
                 <b>{r.n}</b>
-                <span className="small muted">{country(r.c)} · <a href={'https://' + r.d} target="_blank" rel="noopener">{r.d}</a></span>
+                <span className="small muted">{country(r.c)}{r.d && <> · <a href={'https://' + r.d} target="_blank" rel="noopener">{r.d}</a></>}</span>
               </div>
               {added(r) ? <span className="added">{t('res.added')}</span> : <button type="button" className="addbtn" onClick={() => add(r)}>{t('res.add')}</button>}
             </li>

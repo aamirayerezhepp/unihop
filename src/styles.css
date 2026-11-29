@@ -423,7 +423,7 @@ details.tech .body{color:var(--muted);margin-top:8px;max-width:62ch;display:flex
 .card.news p{margin:0}
 /* With the logo the name column got narrow on phones: let "+ to my list" drop to its own line there. */
 .res li,.unilist li{flex-wrap:wrap}
-.res li .grow,.unilist li .grow{flex:1 1 170px;min-width:0}
+.res li .grow,.unilist li .grow{flex:1 1 140px;min-width:0}
 .res li .addbtn,.res li .added,.unilist li .addbtn,.unilist li .added{margin-left:auto}
 /* Five links in the public header: one line each; between 860 and 1100 px only the first three fit. */
 .pubnav a{white-space:nowrap}

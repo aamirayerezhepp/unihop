@@ -1,37 +1,99 @@
-/* Builds src/data/world.js — every university in the open list "university-domains-list" by Hipo (MIT license,
-   https://github.com/Hipo/university-domains-list): about 10 000 universities in 200 countries, name + country + site.
-   The "Все вузы мира" screen loads this module only when it is opened.
+/* Builds src/data/world.js — the "Все вузы мира" list — from three open sources:
+   1. OpenAlex institutions of type "education" (CC0, https://openalex.org): ~32 000 universities and colleges, ROR ids, sites;
+   2. Hipo university-domains-list (MIT, https://github.com/Hipo/university-domains-list): ~10 000, adds what OpenAlex lacks;
+   3. Wikidata (CC0): the logo file (property P154) of each institution by its ROR id (P6782), shown from Wikimedia Commons.
+   Duplicates are merged by site domain and by name within a country.
 
-   node scripts/build-world.mjs                 downloads the current list from GitHub
-   node scripts/build-world.mjs path/to/list.json   uses a file you already downloaded */
+   node scripts/build-world.mjs                      downloads everything (about 3–5 minutes)
+   node scripts/build-world.mjs --hipo path.json     uses an already downloaded Hipo file */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
-const SRC = 'https://raw.githubusercontent.com/Hipo/university-domains-list/master/world_universities_and_domains.json';
 const out = fileURLToPath(new URL('../src/data/world.js', import.meta.url));
-
-const raw = process.argv[2] ? readFileSync(process.argv[2], 'utf8') : await (await fetch(SRC)).text();
-const list = JSON.parse(raw);
-if (!Array.isArray(list) || list.length < 5000) throw new Error('Unexpected list: ' + (Array.isArray(list) ? list.length : typeof list));
+const UA = {'User-Agent':'university-list-builder/1.0 (open data script)'};
+const arg = k => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : null; };
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+async function getJson(url, tries = 4){
+  for (let i = 0; ; i++) {
+    try {
+      const r = await fetch(url, {headers:{...UA, Accept:'application/json'}, signal:AbortSignal.timeout(120000)});
+      if (r.ok) return r.json();
+      if (i >= tries - 1) throw new Error(`${r.status} for ${url.slice(0, 80)}`);
+    } catch (e) { if (i >= tries - 1) throw e; }
+    await sleep(2000 * (i + 1));
+  }
+}
 
 const clean = s => String(s || '').replace(/\s+/g, ' ').trim();
-const seen = new Set(), rows = [];
-for (const u of list) {
-  const name = clean(u.name), cc = clean(u.alpha_two_code).toLowerCase();
-  const domain = clean((u.domains || [])[0]).toLowerCase().replace(/^www\./, '');
-  if (!name || !/^[a-z]{2}$/.test(cc) || !/^[a-z0-9.-]+\.[a-z]{2,}$/.test(domain)) continue;
-  const key = cc + '|' + name.toLowerCase();
-  if (seen.has(key)) continue;
-  seen.add(key);
-  rows.push([name, cc, domain]);
+const host = u => { try { return new URL(/^https?:/i.test(u) ? u : 'https://' + u).hostname.toLowerCase().replace(/^www\d?\./, ''); } catch (e) { return ''; } };
+const okDomain = d => /^[a-z0-9.-]+\.[a-z]{2,}$/.test(d) && !/(facebook|twitter|instagram|linkedin|wikipedia|google|blogspot|youtube)\./.test(d);
+const fold = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9а-яёЀ-ӿ]+/g, ' ').trim();
+
+/* 1. OpenAlex. Without an API key only plain page= paging works (cursor paging needs a key), and plain paging stops
+   at 10 000 results — so the list is fetched country by country. */
+const BASE = 'https://api.openalex.org/institutions?filter=type:education';
+const groups = (await getJson(`${BASE}&group_by=country_code`)).group_by;
+const oa = [];
+let pages = 0;
+for (const gr of groups) {
+  const cc = String(gr.key || '').split('/').pop();
+  if (!/^[A-Za-z]{2}$/.test(cc)) continue;
+  for (let page = 1; (page - 1) * 200 < Math.min(gr.count, 10000); page++) {
+    const j = await getJson(`${BASE},country_code:${cc}&per-page=200&page=${page}&select=display_name,country_code,homepage_url,ror,status`);
+    oa.push(...j.results);
+    if (++pages % 25 === 0) console.log(`OpenAlex: ${oa.length} so far`);
+    await sleep(120);
+  }
 }
+console.log(`OpenAlex: ${oa.length} institutions in ${groups.length} countries`);
+
+/* 2. Wikidata logos by ROR id */
+const q = 'SELECT ?ror ?logo WHERE { ?i wdt:P6782 ?ror; wdt:P154 ?logo. }';
+const wd = await getJson('https://query.wikidata.org/sparql?format=json&query=' + encodeURIComponent(q));
+const logoByRor = new Map();
+for (const b of wd.results.bindings) {
+  const file = decodeURIComponent(b.logo.value.split('/Special:FilePath/')[1] || '');
+  if (file && !logoByRor.has(b.ror.value)) logoByRor.set(b.ror.value, file);
+}
+console.log(`Wikidata: ${logoByRor.size} logos`);
+
+/* 3. Hipo */
+const hipoPath = arg('--hipo');
+const hipo = hipoPath ? JSON.parse(readFileSync(hipoPath, 'utf8'))
+  : await getJson('https://raw.githubusercontent.com/Hipo/university-domains-list/master/world_universities_and_domains.json');
+console.log(`Hipo: ${hipo.length}`);
+
+/* merge */
+const rows = [], byDomain = new Map(), byName = new Map();
+const add = (name, cc, domain, logo) => {
+  name = clean(name); cc = clean(cc).toLowerCase();
+  if (!name || !/^[a-z]{2}$/.test(cc)) return;
+  if (!okDomain(domain)) domain = '';
+  const nk = cc + '|' + fold(name);
+  const hit = (domain && byDomain.get(domain)) || byName.get(nk);
+  if (hit) { if (!hit[2] && domain) hit[2] = domain; if (!hit[3] && logo) hit[3] = logo; return; }
+  const r = [name, cc, domain, logo || ''];
+  rows.push(r);
+  if (domain) byDomain.set(domain, r);
+  byName.set(nk, r);
+};
+for (const i of oa) {
+  if (i.status && i.status !== 'active') continue;
+  const ror = i.ror ? i.ror.replace(/^https?:\/\/ror\.org\//, '') : '';
+  add(i.display_name, i.country_code, host(i.homepage_url || ''), ror ? logoByRor.get(ror) : '');
+}
+const fromOa = rows.length;
+for (const u of hipo) add(u.name, u.alpha_two_code, host((u.domains || [])[0] || ''), '');
 rows.sort((a, b) => a[1].localeCompare(b[1]) || a[0].localeCompare(b[0]));
 
-const body = rows.map(r => JSON.stringify(r)).join(',\n');
-writeFileSync(out, `/* Generated by scripts/build-world.mjs from Hipo's university-domains-list (MIT license). Do not edit by hand.
-   [name, country code (ISO 3166-1 alpha-2, lower case), main domain] — ${rows.length} universities. */
+/* Compact rows: [name, cc, domain] or [name, cc, domain, logoFile]; empty tails are dropped. */
+const body = rows.map(r => JSON.stringify(r[3] ? r : r[2] ? r.slice(0, 3) : r.slice(0, 2))).join(',\n');
+writeFileSync(out, `/* Generated by scripts/build-world.mjs — do not edit by hand. Sources: OpenAlex (CC0), Hipo university-domains-list (MIT),
+   Wikidata logos (CC0 data; the logo files are on Wikimedia Commons). ${rows.length} universities and colleges.
+   [name, country code (ISO 3166-1 alpha-2, lower case), site domain or "", Wikimedia Commons logo file name] */
 export const WORLD = [
 ${body}
 ];
 `);
-console.log(`src/data/world.js — ${rows.length} universities in ${new Set(rows.map(r => r[1])).size} countries`);
+const logos = rows.filter(r => r[3]).length, sites = rows.filter(r => r[2]).length;
+console.log(`src/data/world.js — ${rows.length} (${fromOa} from OpenAlex, ${rows.length - fromOa} more from Hipo) in ${new Set(rows.map(r => r[1])).size} countries; ${logos} with a logo, ${sites} with a site`);

@@ -4,11 +4,16 @@ import { catalogItems } from '../data/catalog.js';
 import { GRANTS, grantDue } from '../data/grants.js';
 import { DEADLINE_TYPES, UNI_COUNTRY } from '../data/reference.js';
 import { fmtShort } from '../lib/dates.js';
+import UniLogo from './UniLogo.jsx';
+
+const fold = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+const LOCALE = {ru:'ru', kz:'kk', en:'en'};
 
 const names = v => typeof v === 'object' ? [v.ru, v.kz, v.en].join(' ') : v || '';
 
 /* Searchable dropdown for "Мой список": the university catalog, or the scholarships when kind is "grant".
-   Soonest deadlines first; search by name, other name and country; ↑ ↓ Enter Esc work. Free text is allowed. */
+   Soonest deadlines first; search by name, other name and country; ↑ ↓ Enter Esc work. Free text is allowed.
+   For universities, from 3 letters on it also searches the world list (~33 000, loaded on first use) below the catalog. */
 export default function CatalogCombo({ id, kind, value, onType, onPick }){
   const { t, L, lang } = useApp();
   const [open, setOpen] = useState(false);
@@ -26,7 +31,28 @@ export default function CatalogCombo({ id, kind, value, onType, onPick }){
   }, [kind, lang]);
 
   const words = value.trim().toLowerCase().split(/\s+/).filter(Boolean);
-  const items = words.length ? all.filter(r => words.every(w => r.search.includes(w))) : all;
+  const found = words.length ? all.filter(r => words.every(w => r.search.includes(w))) : all;
+
+  /* The world list is a separate ~500 KB chunk: fetched only when a student types a university name. */
+  const [world, setWorld] = useState(null);
+  const wantWorld = kind !== 'grant' && value.trim().length >= 3;
+  useEffect(() => {
+    if (!wantWorld || world) return;
+    let alive = true;
+    import('../data/world.js').then(m => { if (alive) setWorld(m.WORLD.map(([n, c, d = '', logo = '']) => ({n, c, d, logo, s:fold(n + ' ' + d)}))); }).catch(() => {});
+    return () => { alive = false; };
+  }, [wantWorld, world]);
+  const country = useMemo(() => {
+    try { const dn = new Intl.DisplayNames([LOCALE[lang] || 'ru', 'en'], {type:'region'}); return c => dn.of(c.toUpperCase()); }
+    catch (e) { return c => c.toUpperCase(); }
+  }, [lang]);
+  const fw = words.map(fold);
+  const inCatalog = new Set(found.map(r => r.title.toLowerCase()));
+  const worldItems = wantWorld && world
+    ? world.filter(r => fw.every(w => r.s.includes(w)) && !inCatalog.has(r.n.toLowerCase())).slice(0, 25)
+      .map(r => ({key:'w:' + r.c + r.n, title:r.n, sub:`${country(r.c)} · ${t('cat.world')}`, url:r.d ? 'https://' + r.d : '', domain:r.d, logo:r.logo}))
+    : [];
+  const items = [...found, ...worldItems];
 
   useEffect(() => { setActive(-1); }, [value, kind]);
   useEffect(() => {
@@ -55,6 +81,7 @@ export default function CatalogCombo({ id, kind, value, onType, onPick }){
           {items.length ? items.map((r, i) => (
             <li key={r.key} id={`${listId}-${i}`} data-i={i} role="option" aria-selected={i === active} className={i === active ? 'on' : ''}
               onMouseDown={e => e.preventDefault()} onClick={() => pick(r)} onMouseEnter={() => setActive(i)}>
+              {kind !== 'grant' && <UniLogo name={r.title} url={r.url} domain={r.domain} logo={r.logo} size={24} />}
               <span className="grow"><b>{r.title}</b>{r.alt && <span className="alt"> · {r.alt}</span>}<span className="sub">{r.sub}</span></span>
               <span className="when" title={r.approx ? t('cat.approxNote') : undefined}>{r.date ? (r.approx ? '≈ ' : '') + fmtShort(r.date, lang) : t('cat.noDate')}</span>
             </li>
