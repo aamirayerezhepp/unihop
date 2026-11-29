@@ -36,11 +36,27 @@ const cfg = {
 /* Firebase: verify Google sign-in (needs only the project id) and, with a service account, count limits in Firestore. */
 const projectId = env.FIREBASE_PROJECT_ID || 'unihop-88ba6';
 let verifyGoogle = async () => { throw new Error('auth unavailable'); }, store = memoryStore(), unsubDb = null;
+/* The key comes from the FIREBASE_SERVICE_ACCOUNT variable or from a Render Secret File with the same name.
+   keyStatus goes to /health (no secrets in it): none | bad-json | not-service-account | wrong-project | ok | error. */
+let keyStatus = 'none';
+const SECRET_FILE = '/etc/secrets/FIREBASE_SERVICE_ACCOUNT';
+const readKey = () => {
+  let raw = (env.FIREBASE_SERVICE_ACCOUNT || '').trim();
+  if (!raw) { try { raw = readFileSync(SECRET_FILE, 'utf8').trim(); } catch (e) { /* no secret file */ } }
+  if (!raw) return null;
+  if (raw.startsWith("'") && raw.endsWith("'") || raw.startsWith('"{') && raw.endsWith('}"')) raw = raw.slice(1, -1);   // pasted with quotes
+  let sa;
+  try { sa = JSON.parse(raw); } catch (e) { keyStatus = 'bad-json'; console.error('FIREBASE_SERVICE_ACCOUNT is not valid JSON: paste the whole .json file as the value'); return null; }
+  if (sa.type !== 'service_account' || !sa.private_key || !sa.client_email) { keyStatus = 'not-service-account'; console.error('FIREBASE_SERVICE_ACCOUNT is not a service-account key'); return null; }
+  if (sa.project_id !== projectId) { keyStatus = 'wrong-project'; console.error(`FIREBASE_SERVICE_ACCOUNT is for another project (need ${projectId})`); return null; }
+  return sa;
+};
 try {
   const { initializeApp, cert } = await import('firebase-admin/app');
   const { getAuth } = await import('firebase-admin/auth');
   let credential;
-  if (env.FIREBASE_SERVICE_ACCOUNT) credential = cert(JSON.parse(env.FIREBASE_SERVICE_ACCOUNT));
+  const sa = readKey();
+  if (sa) { credential = cert(sa); keyStatus = 'ok'; }
   initializeApp(credential ? {credential, projectId} : {projectId});
   verifyGoogle = t => getAuth().verifyIdToken(t);
   if (credential) {
@@ -49,9 +65,10 @@ try {
     unsubDb = firestoreUnsubscribe(getFirestore());
   }
 } catch (e) {
-  console.error('firebase setup failed:', e.code || e.message);
+  if (keyStatus === 'ok') keyStatus = 'error';
+  console.error('firebase setup failed:', e.code || e.name);   // never e.message: it can quote part of the key
 }
-if (store.kind === 'memory' && !LOCAL) console.warn('FIREBASE_SERVICE_ACCOUNT is not set: limits are kept in memory and reset when the service restarts or sleeps.');
+if (store.kind === 'memory' && !LOCAL) console.warn(`FIREBASE_SERVICE_ACCOUNT ${keyStatus === 'none' ? 'is not set' : 'is not usable (' + keyStatus + ')'}: limits are kept in memory and reset when the service restarts or sleeps.`);
 
 /* Local test mode: a random token accepted as a signed-in student. */
 let devToken = null;
@@ -71,7 +88,7 @@ const server = http.createServer((req, res) => {
   if (req.method === 'GET' && path === '/health') {
     res.setHeader('Content-Type', 'application/json');
     return res.end(JSON.stringify({ok:true, configured:!!(cfg.enabled && cfg.apiKey), model:cfg.model, limits:store.kind, data:kb.built,
-      unsubscribe:!!(env.UNSUBSCRIBE_SECRET && unsubDb)}));
+      unsubscribe:!!(env.UNSUBSCRIBE_SECRET && unsubDb), firebaseKey:keyStatus, unsubscribeSecret:!!env.UNSUBSCRIBE_SECRET}));
   }
   if (path === '/unsubscribe' && (req.method === 'GET' || req.method === 'POST')) {
     req.resume();   // the one-click POST body ("List-Unsubscribe=One-Click") is not needed
