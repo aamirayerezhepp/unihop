@@ -13,6 +13,7 @@
    funding: [{id, name, tuition:true|false, living:'full'|'partial'|'support'|false|null, text, countries, separate, competitive, deadline, src}]
    deadlines: [{key, label, date, end, confirmed, note, src}] — `date` is the last day; `end` marks rounds. */
 
+import { PROGRAMS_2027 } from './programs2027.js';   // 30 more programmes checked on 29 November 2026
 const g = (ru, kz, en) => ({ru, kz, en});
 export const CHECKED = '2026-11-08';
 
@@ -215,7 +216,8 @@ export const PROGRAMS = [
     links:{program:'https://admission.kaist.ac.kr/intl-undergraduate/', admission:'https://admission.kaist.ac.kr/intl-undergraduate/application/ApplicationGuide/ApplicationTimeline', funding:'https://admission.kaist.ac.kr/intl-undergraduate/support/scholarships/kaist'},
     unknown:[g('требования к английскому','ағылшын тіліне талаптар','English requirements'), g('учебный год, к которому относится плата','ақы қай оқу жылына жататыны','the academic year the fee applies to')],
     checked:CHECKED
-  }
+  },
+  ...PROGRAMS_2027
 ];
 
 export const programById = id => PROGRAMS.find(p => p.id === id);
