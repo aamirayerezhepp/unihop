@@ -4,6 +4,7 @@ import { go } from '../hooks/useHashRoute.js';
 import { Public, NeedProfile } from '../components/Shell.jsx';
 import Koyan from '../components/Koyan.jsx';
 import ProgramCard, { saveProgram } from '../components/ProgramCard.jsx';
+import UniLogo from '../components/UniLogo.jsx';
 import { AccountOffer } from '../components/Account.jsx';
 import { REGIONS, FIELDS, UNI_COUNTRY } from '../data/reference.js';
 import { LANGS } from '../data/programs.js';
@@ -16,7 +17,7 @@ import { track, analyticsOn } from '../lib/analytics.js';
 const BASKETS = ['dream', 'real', 'safe'];
 
 /* Matching result: (a) verified programmes with admission and funding verdicts; (b) a preliminary estimate over the
-   140-university catalogue in three baskets; a short note on what limited the matches only when there are very few. */
+   university catalogue (unis.js + unisMore.js) in three baskets, with logos and a link to the world list; a short note on what limited the matches only when there are very few. */
 export default function Result(){
   const { state, startTest, addApp, update, askKoyan, t, L, lang } = useApp();
   const [applied, setApplied] = useState(false);
@@ -82,6 +83,7 @@ export default function Result(){
           <section className="stack">
             <div><h2>{t('pre.h')}</h2><p className="muted measure">{t('pre.note')}</p></div>
             <Baskets pre={pre} onAdd={onAdd} isAdded={isAdded} />
+            <a className="bold" href="#unis">{t('pre.world')}</a>
           </section>
         )}
         {total < 5 && (
@@ -120,6 +122,7 @@ function Baskets({ pre, onAdd, isAdded }){
               <ul>
                 {shown.map(u => (
                   <li key={u.n}>
+                    <UniLogo name={u.n} url={(findInCatalog(u.n) || {}).url} size={32} />
                     <div className="grow">
                       <b>{u.n} · {L(UNI_COUNTRY[u.c])}</b>
                       <span className="muted">{L(NOTES[u.note])}{u.checkCost ? ` · ${t('pre.checkCost')}` : ''}{u.freeOnly ? ` · ${t('pre.freeOnly')}` : ''}</span>

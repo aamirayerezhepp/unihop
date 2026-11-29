@@ -14,9 +14,12 @@ const Care = lazy(() => import('./views/Care.jsx'));
 const Chat = lazy(() => import('./views/Chat.jsx'));
 const Letter = lazy(() => import('./views/Letter.jsx'));
 const Alerts = lazy(() => import('./views/Alerts.jsx'));
+const News = lazy(() => import('./views/News.jsx'));
+const Unis = lazy(() => import('./views/Unis.jsx'));   // carries the ~10 000-university world list, so only on demand
 
 /* home = landing before the test, personal account after it. */
-const VIEWS = {home:Home, test:TestView, result:Result, plan:Plan, list:List, docs:Docs, grants:Grants, care:Care, koyan:Chat, letter:Letter, alerts:Alerts};
+const VIEWS = {home:Home, test:TestView, result:Result, plan:Plan, list:List, docs:Docs, grants:Grants, care:Care, koyan:Chat, letter:Letter, alerts:Alerts,
+  news:News, unis:Unis};
 const NAMES = Object.keys(VIEWS);
 
 export default function App(){

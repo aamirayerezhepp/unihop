@@ -1,11 +1,13 @@
-/* Universities for the chances estimate (140). Names match the catalog, so "+ to my list" fills the deadline and link.
+/* Universities for the chances estimate (the first 140; more in unisMore.js). Names match the catalog, so "+ to my list" fills the deadline and link.
    c = country code, r = region, sel = rough selectivity on the same 0–6 scale as the student score,
    f = fields ('all' = broad), fund: aid = need-based aid, gov = government scholarship route, free = no/low tuition,
    low = moderate fees or strong merit aid, paid = expensive. note = a key in NOTES. */
+import { MORE_UNIS, MORE_NOTES } from './unisMore.js';
+
 const g = (ru, kz, en) => ({ru, kz, en});
 const via = name => g(`Через ${name}`, `${name} арқылы`, `Through ${name}`);
 
-export const NOTES = {
+const BASE_NOTES = {
   nb:g('Need-blind финпомощь до полной стоимости','Толық құнына дейін need-blind қаржылай көмек','Need-blind aid up to the full cost'),
   na:g('Need-aware: помощь до полной стоимости, но просьба о ней влияет на решение','Need-aware: толық құнға дейін көмек, бірақ оны сұрау шешімге әсер етеді','Need-aware: aid up to the full cost, but asking for it affects the decision'),
   lac:g('Need-blind финпомощь, liberal arts','Need-blind қаржылай көмек, liberal arts','Need-blind aid, liberal arts'),
@@ -40,7 +42,7 @@ export const NOTES = {
 const U = (n, c, r, sel, f, fund, note) => ({n, c, r, sel, f, fund, note});
 const ALL = ['all'], TECH = ['it','eng'];
 
-export const UNIS = [
+const BASE_UNIS = [
   // USA — need-blind for internationals
   U('MIT','us','us',6,['it','eng','biz'],'aid','nb'), U('Harvard University','us','us',6,ALL,'aid','nb'), U('Yale University','us','us',6,ALL,'aid','nb'),
   U('Princeton University','us','us',6,ALL,'aid','nb'), U('Dartmouth College','us','us',5.5,ALL,'aid','nb'), U('Brown University','us','us',5.5,ALL,'aid','nb'),
@@ -103,6 +105,10 @@ export const UNIS = [
   U('Boğaziçi University','tr','tr',4,ALL,'gov','tb'), U('ODTÜ (METU)','tr','tr',3.5,TECH,'gov','tb'), U('Istanbul University','tr','tr',2,ALL,'gov','tb'),
   U('Bilkent University','tr','tr',3.5,ALL,'gov','tb'), U('Koç University','tr','tr',4,ALL,'low','merit'), U('Sabancı University','tr','tr',3.5,ALL,'low','merit')
 ];
+
+/* The first 140 plus the universities with softer entry from unisMore.js. */
+export const NOTES = {...BASE_NOTES, ...MORE_NOTES};
+export const UNIS = [...BASE_UNIS, ...MORE_UNIS];
 
 /* Which funding types fit the test's funding answer (full | partial | self). For self nothing is dropped:
    the catalogue has no prices, so costly universities are marked "check the cost" instead. */

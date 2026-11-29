@@ -14,7 +14,9 @@ const PATHS = {
   care: <path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" />,
   koyan: <path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z" />,
   letter: <><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z" /></>,
-  alerts: <><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9" /><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" /></>
+  alerts: <><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9" /><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" /></>,
+  news: <><path d="M4 5h13v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z" /><path d="M17 9h3v10a2 2 0 0 1-2 2" /><path d="M7.5 9h6M7.5 13h6M7.5 17h4" /></>,
+  unis: <><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z" /></>
 };
 export const Icon = ({ name }) => (
   <svg className="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{PATHS[name]}</svg>
@@ -50,7 +52,7 @@ export function Public({ hero, children }){
         <div className="wrap topbar">
           <a href="#home" className="brand"><Logo variant="pub" onYellow /></a>
           <div className="top-right">
-            <nav className="pubnav" aria-label="UniHop"><a href="#grants">{t('nav.grants')}</a><a href="#koyan">{t('nav.koyan')}</a><a href="#care">{t('nav.care')}</a></nav>
+            <nav className="pubnav" aria-label="UniHop"><a href="#news">{t('nav.news')}</a><a href="#unis">{t('nav.unis')}</a><a href="#grants">{t('nav.grants')}</a><a href="#koyan">{t('nav.koyan')}</a><a href="#care">{t('nav.care')}</a></nav>
             <LangSwitch />
             {!state.profile && account.status === 'signedOut' && <GoogleButton compact />}
             {state.profile && <a className="btn ink sm" href="#home">{t('nav.cabinet')}</a>}
@@ -73,7 +75,8 @@ export function Cabinet({ children }){
   const nAlerts = alerts(state).length;
   const items = [
     ['home', t('nav.home')], ['plan', t('nav.plan'), left], ['list', t('nav.list'), state.apps.length || null],
-    ['docs', t('nav.docs'), `${docs.done}/${docs.total}`], ['grants', t('nav.grants'), fittingGrants(state.profile).length],
+    ['docs', t('nav.docs'), `${docs.done}/${docs.total}`], ['unis', t('nav.unis')], ['grants', t('nav.grants'), fittingGrants(state.profile).length],
+    ['news', t('nav.news')],
     ['care', t('nav.care')], ['koyan', t('nav.koyan')], ['letter', t('nav.letter')], ['alerts', t('nav.alerts'), nAlerts || null]
   ];
   return (

@@ -2,8 +2,9 @@
    Deadline types are in DEADLINE_TYPES (reference.js). Only names in VERIFIED were checked against official 2026–27 sources;
    every other date is the usual date from past years and is shown with "≈". */
 import { nextDate } from '../lib/dates.js';
+import { MORE_CATALOG } from './unisMore.js';
 
-export const CATALOG = [
+const BASE_CATALOG = [
   // USA — Regular Decision (Common App), UC Application, rolling
   ['Harvard University','us','01-01','rd','https://college.harvard.edu/','Гарвард'],
   ['Yale University','us','01-02','rd','https://admissions.yale.edu/','Йель'],
@@ -357,6 +358,9 @@ export const CATALOG = [
   ['Kyrgyz National University','kg','08-15','fall','https://knu.kg/','КНУ'],
   ['Kyrgyz-Turkish Manas University','kg','05-31','fall','https://manas.edu.kg/','Манас']
 ];
+
+/* Plus the universities with softer entry added in unisMore.js (their dates are always approximate). */
+export const CATALOG = [...BASE_CATALOG, ...MORE_CATALOG];
 
 /* Deadlines checked against official sources for 2026–27 entry (Common App table, UCAS, KAIST, HKU). */
 const VERIFIED = new Set([

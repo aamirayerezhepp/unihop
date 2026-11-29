@@ -6,6 +6,7 @@ import { BASKETS, STATUSES, CHECKS } from '../data/reference.js';
 import { buildPlan, docsFor, fittingGrants, upcoming, isDone } from '../lib/logic.js';
 import { planFocus } from '../lib/plan.js';
 import { daysLeft, daysWord, fmtDate, fmtShort } from '../lib/dates.js';
+import { upcomingNews } from '../data/news.js';
 
 /* Personal account home, after the test: the "Кабинет · Главная" design, trimmed. */
 export default function Dashboard(){
@@ -32,6 +33,8 @@ export default function Dashboard(){
         <a className="tile" href="#docs"><span className="tile-l">{t('tile.docs')}</span><b>{docs.done} / {docs.total}</b><div className="progress"><span style={{width:(docs.total ? docs.done / docs.total * 100 : 0) + '%'}} /></div></a>
         <a className="tile" href="#plan"><span className="tile-l">{t('tile.plan')}</span><b>{pct}%</b><span className="tile-s">{t('tile.planSub', doneN, plan.length)}</span></a>
         <a className="tile yellow" href="#grants"><span className="tile-l">{t('tile.grants')}</span><b>{fittingGrants(p).length}</b><span className="tile-s bold">{t('look')} →</span></a>
+        <a className="tile" href="#news"><span className="tile-l">{t('tile.news')}</span><b>{upcomingNews().length}</b><span className="tile-s bold">{t('nav.news')} →</span></a>
+        <a className="tile" href="#unis"><span className="tile-l">{t('tile.unis')}</span><b>10 000+</b><span className="tile-s bold">{t('nav.unis')} →</span></a>
       </div>
 
       <div className="two">

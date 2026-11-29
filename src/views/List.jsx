@@ -6,6 +6,7 @@ import { daysLeft, daysWord, fmtDate } from '../lib/dates.js';
 import CatalogCombo from '../components/CatalogCombo.jsx';
 import { ProgramDetails } from '../components/ProgramCard.jsx';
 import { programById } from '../data/programs.js';
+import UniLogo from '../components/UniLogo.jsx';
 
 const EMPTY_FORM = {name:'', kind:'uni', basket:'', deadline:'', url:'', approx:false, from:''};
 
@@ -47,7 +48,7 @@ export default function List(){
                   <span className="small muted bold">{a.kind === 'grant' ? t('apps.grant') : t('apps.uni')}</span>
                   {a.basket && <span className={'bchip ' + a.basket}>{L(BASKETS[a.basket])}</span>}
                 </div>
-                <h3>{a.name}</h3>
+                <h3 className="with-logo">{a.kind !== 'grant' && <UniLogo name={a.name} url={a.url} size={32} />}{a.name}</h3>
                 <p className="small muted">{a.deadline
                   ? t('apps.deadline', (a.approx ? '≈ ' : '') + fmtDate(a.deadline, lang)) + (a.status === 'prep' ? (d < 0 ? t('apps.past') : t('apps.left', daysWord(d, lang))) : '')
                   : t('apps.noDeadline')}</p>

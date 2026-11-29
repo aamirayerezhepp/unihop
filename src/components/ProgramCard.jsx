@@ -5,6 +5,11 @@ import { LANGS } from '../data/programs.js';
 import { fmtMoney } from '../data/questions.js';
 import { fmtDate } from '../lib/dates.js';
 import { programTitle } from '../lib/match.js';
+import { findInCatalog } from '../data/catalog.js';
+import UniLogo from './UniLogo.jsx';
+
+/* The university site for the logo: from the catalog, else the first official link of the programme. */
+const uniUrl = pr => (findInCatalog(pr.uni) || {}).url || (JSON.stringify(pr).match(/https:\/\/[^"\s]+/) || [''])[0];
 
 const ADM_TAG = {ok:'ok', check:'blue', gap:'soon', no:'late', unknown:'dash'};
 const FUND_TAG = {ok:'ok', possible:'blue', check:'blue', partial:'soon', no:'late', unknown:'dash'};
@@ -24,7 +29,7 @@ export default function ProgramCard({ r, onSave, saved, onAsk }){
   return (
     <article className="card pcard">
       <div className="pc-head">
-        <span className="flag">{pr.country.toUpperCase()}</span>
+        <UniLogo name={pr.uni} url={uniUrl(pr)} size={40} />
         <div className="grow">
           <p className="small muted">{pr.uni} · {L(UNI_COUNTRY[pr.country])}{pr.city ? ', ' + pr.city : ''}</p>
           <h3>{L(pr.name)}</h3>
