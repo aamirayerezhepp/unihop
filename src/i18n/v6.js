@@ -17,7 +17,8 @@ export const V6 = {
     'unis.empty':'Ничего не нашлось. Попробуй написать название по-английски или выбрать другую страну.',
     'unis.note':'Здесь только названия и сайты: требования, сроки и стоимость смотри на сайте вуза. Шансы мы оцениваем для вузов из подбора.',
     'unis.source':'Список — открытая база university-domains-list (Hipo, лицензия MIT).',
-    'pre.world':'Не нашёл свой вуз? Все вузы мира →'
+    'pre.world':'Не нашёл свой вуз? Все вузы мира →',
+    'test.fieldOther':'Твоё направление', 'test.fieldOtherPh':'Например, кибербезопасность или анимация'
   },
   kz:{
     'nav.news':'Жаңалықтар', 'nav.unis':'Әлемнің барлық ЖОО-сы',
@@ -34,7 +35,8 @@ export const V6 = {
     'unis.empty':'Ештеңе табылмады. Атауын ағылшынша жазып көр немесе басқа елді таңда.',
     'unis.note':'Мұнда тек атаулар мен сайттар: талаптарды, мерзімдер мен құнын ЖОО сайтынан қара. Мүмкіндіктерді іріктеудегі ЖОО-лар үшін бағалаймыз.',
     'unis.source':'Тізім — university-domains-list ашық базасы (Hipo, MIT лицензиясы).',
-    'pre.world':'Өз ЖОО-ңды таппадың ба? Әлемнің барлық ЖОО-сы →'
+    'pre.world':'Өз ЖОО-ңды таппадың ба? Әлемнің барлық ЖОО-сы →',
+    'test.fieldOther':'Сенің бағытың', 'test.fieldOtherPh':'Мысалы, киберқауіпсіздік немесе анимация'
   },
   en:{
     'nav.news':'News', 'nav.unis':'All universities',
@@ -51,6 +53,7 @@ export const V6 = {
     'unis.empty':'Nothing found. Try the English name or another country.',
     'unis.note':'Only names and websites here: check requirements, dates and costs on the university’s site. We estimate chances for the universities in your matches.',
     'unis.source':'The list is the open university-domains-list (Hipo, MIT license).',
-    'pre.world':'Can’t find your university? All universities in the world →'
+    'pre.world':'Can’t find your university? All universities in the world →',
+    'test.fieldOther':'Your field', 'test.fieldOtherPh':'For example, cybersecurity or animation'
   }
 };

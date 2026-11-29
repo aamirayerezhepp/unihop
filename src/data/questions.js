@@ -29,7 +29,7 @@ export const QUESTIONS = [
       ? g('Подавать документы нужно в учебном году перед стартом — сроки начнутся уже осенью.','Құжатты оқу басталар алдындағы оқу жылында тапсырасың — мерзімдер күзде басталады.','You apply in the school year before you start — deadlines begin in the autumn.')
       : g('Хорошо, будет время на экзамены и gap year. План построю под этот год.','Жақсы, емтихандар мен gap year үшін уақыт болады. Жоспарды осы жылға құрамын.','Good, there will be time for exams or a gap year. I\'ll build the plan for that year.')},
   base('country'),
-  {...base('field'), opts:FIELDS},
+  {...base('field'), opts:FIELDS, extra:'fieldOther'},
   {key:'regions', multi:true, only:['unsure'], tag:g('Страны','Елдер','Countries'), title:g('Где хочешь учиться?','Қай жерде оқығың келеді?','Where do you want to study?'),
     opts:[...Object.keys(REGIONS).map(r => [r, REGIONS[r].label]), ['unsure', g('Пока не знаю','Әзірге білмеймін','Not sure yet')]],
     def:g('Можно выбрать несколько. Подбор не будет сам добавлять другие страны.','Бірнешеуін таңдауға болады. Іріктеу басқа елдерді өздігінен қоспайды.','Pick one or more. Matching will not add other countries on its own.')},
@@ -76,6 +76,7 @@ export function answered(q, a){
   if (q.multi) return Array.isArray(v) && v.length >= (q.min || 0);
   if (v === undefined || v === null || v === '') return false;
   if (q.extra === 'englishOther' && v === 'other') return !!(a.englishOther && a.englishOther.test && String(a.englishOther.score || '').trim());
+  if (q.extra === 'fieldOther' && v === 'other') return String(a.fieldOther || '').trim().length >= 2;
   if (q.extra === 'gradesOther' && v === 'other') return !!(a.gradesOther && a.gradesOther.system && String(a.gradesOther.value || '').trim());
   if (q.extra === 'budget' && v !== 'full') return !!(a.budget && Number(a.budget.amount) > 0 && a.budget.currency);
   return true;
@@ -111,7 +112,7 @@ export function profileFacts(p, lang = 'ru'){
     ['pf.grade', L(g(`${p.grade} класс`, `${p.grade}-сынып`, `Grade ${p.grade}`))],
     ['pf.intake', String(p.intake)],
     ['pf.country', L(COUNTRIES[p.country])],
-    ['pf.field', optLabel('field', p.field, lang)],
+    ['pf.field', p.field === 'other' && p.fieldOther ? p.fieldOther : optLabel('field', p.field, lang)],
     ['pf.regions', (p.regions || []).map(r => r === 'unsure' ? optLabel('regions', 'unsure', lang) : L(REGIONS[r].label)).join(', ')],
     ['pf.langs', (p.langs || []).map(l => L(LANGS[l])).join(', ')],
     ['pf.english', eng],
@@ -129,7 +130,7 @@ export function toProfile(a){
   const keep = k => shown.has(k) ? a[k] : undefined;
   const funding = a.funding || 'full';
   return {
-    grade:Number(a.grade), intake:Number(a.intake) || firstIntake(a.grade), country:a.country, field:a.field,
+    grade:Number(a.grade), intake:Number(a.intake) || firstIntake(a.grade), country:a.country, field:a.field, fieldOther:a.field === 'other' ? String(a.fieldOther || '').trim().slice(0, 60) : null,
     regions:a.regions || [], langs:a.langs && a.langs.length ? a.langs : ['en'],
     english:a.english, englishOther:a.english === 'other' ? {test:(a.englishOther || {}).test, score:String((a.englishOther || {}).score || '').trim()} : null,
     sat:shown.has('sat') ? (a.sat || 'none') : 'nousa',

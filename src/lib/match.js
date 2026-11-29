@@ -4,7 +4,8 @@
 import { PROGRAMS } from '../data/programs.js';
 import { LANGS } from '../data/programs.js';
 import { UNIS, FUND_OK as UNI_FUND_OK } from '../data/unis.js';
-import { FIELDS, REGIONS, COUNTRIES } from '../data/reference.js';
+import { FIELDS, REGIONS, COUNTRIES, fieldFits } from '../data/reference.js';
+const clipField = s => String(s || '').trim().slice(0, 60);
 import { ieltsNum, fmtMoney, OTHER_TESTS } from '../data/questions.js';
 import { today, isoOf, fmtDate } from './dates.js';
 
@@ -44,7 +45,14 @@ export function evaluate(pr, p){
   const known = {n:0};
 
   /* field */
-  if (p.field === 'unsure') adm.check.push(g('Направление ещё не выбрано — посмотри, интересна ли тебе эта программа.','Бағыт әлі таңдалмаған — бұл бағдарлама саған қызық па, қара.','You haven\'t chosen a field yet — see whether this programme interests you.'));
+  if (p.field === 'other') adm.check.push(fx(l => ({ru:`Ты написал(а) своё направление «${clipField(p.fieldOther)}» — проверь, есть ли оно в этой программе.`, kz:`Өз бағытыңды жаздың: «${clipField(p.fieldOther)}» — бұл бағдарламада бар ма, тексер.`, en:`You typed your own field “${clipField(p.fieldOther)}” — check whether this programme offers it.`}[l])));
+  else if (p.field === 'unsure') adm.check.push(g('Направление ещё не выбрано — посмотри, интересна ли тебе эта программа.','Бағыт әлі таңдалмаған — бұл бағдарлама саған қызық па, қара.','You haven\'t chosen a field yet — see whether this programme interests you.'));
+  else if (!pr.field.includes(p.field)) adm.check.push(fx(l => {   // matched through a related field (FIELD_NEAR)
+    const near = pr.field.map(f => fieldName(f, l)).join(', ');
+    return {ru:`Близкое направление: программа по «${near}», а ты выбрал(а) «${fieldName(p.field, l)}» — посмотри, подходит ли.`,
+      kz:`Жақын бағыт: бағдарлама «${near}» бойынша, ал сен «${fieldName(p.field, l)}» таңдадың — саған сай ма, қара.`,
+      en:`Related field: the programme is in ${near}, you chose ${fieldName(p.field, l)} — see whether it fits.`}[l];
+  }));
   else adm.why.push(fx(l => ({ru:`Направление «${fieldName(p.field, l)}»`, kz:`«${fieldName(p.field, l)}» бағыты`, en:`Field: ${fieldName(p.field, l)}`}[l])));
 
   /* language of instruction */
@@ -195,7 +203,7 @@ export function evaluate(pr, p){
 }
 
 const inRegions = (pr, regs) => !regs.length || regs.includes('unsure') || regs.includes(pr.region);
-const inField = (pr, f) => !f || f === 'unsure' || pr.field.includes(f);
+const inField = (pr, f) => fieldFits(pr.field, f);
 
 /* Group results for the profile. Nothing outside the chosen countries and field is added. */
 export function matchAll(p){
@@ -222,7 +230,7 @@ export function suggestions(p){
   langs.forEach(c => tryOne('lang', c, {langs:[...(p.langs || []), c]}));
   if (!(p.prep || []).includes('local') && langs.length) tryOne('local', null, {prep:[...(p.prep || []).filter(x => x !== 'no' && x !== 'unsure'), 'local']});
   if (!(p.regions || []).includes('unsure')) Object.keys(REGIONS).filter(r => !(p.regions || []).includes(r)).forEach(r => tryOne('region', r, {regions:[...(p.regions || []), r]}));
-  if (p.field !== 'unsure') tryOne('field', null, {field:'unsure'});
+  if (p.field !== 'unsure' && p.field !== 'other') tryOne('field', null, {field:'unsure'});
   if (p.funding === 'full') {
     const r = matchAll({...p, funding:'partial', budget:{amount:Number.MAX_SAFE_INTEGER, currency:'EUR'}});
     const d = r.fit.length - base.fit.length;
@@ -234,7 +242,7 @@ export function suggestions(p){
 /* Universities from the catalogue in the chosen countries and field that have no verified programme yet. */
 export function unverified(p){
   const regs = p.regions || [];
-  return UNIS.filter(u => (!regs.length || regs.includes('unsure') || regs.includes(u.r)) && (!p.field || p.field === 'unsure' || u.f.includes('all') || u.f.includes(p.field)))
+  return UNIS.filter(u => (!regs.length || regs.includes('unsure') || regs.includes(u.r)) && fieldFits(u.f, p.field))
     .filter(u => !isVerifiedUni(u.n));
 }
 

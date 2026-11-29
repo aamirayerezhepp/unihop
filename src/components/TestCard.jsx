@@ -71,6 +71,15 @@ function Extra({ q, a, set }){
       </div>
     );
   }
+  if (q.extra === 'fieldOther' && a.field === 'other') {
+    return (
+      <div className="row extra">
+        <label className="field-inline grow"><span className="small bold">{t('test.fieldOther')}</span>
+          <input className="input" maxLength={60} autoComplete="off" placeholder={t('test.fieldOtherPh')} value={a.fieldOther || ''}
+            onChange={e => set({fieldOther:e.target.value})} /></label>
+      </div>
+    );
+  }
   if (q.extra === 'gradesOther' && a.grades === 'other') {
     const o = a.gradesOther || {};
     return (

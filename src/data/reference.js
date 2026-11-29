@@ -33,8 +33,23 @@ export const UNI_COUNTRY = {
 export const FIELDS = [
   ['it', g('IT и данные','IT және деректер','IT and data')], ['med', g('Медицина','Медицина','Medicine')], ['biz', g('Бизнес','Бизнес','Business')],
   ['eng', g('Инженерия','Инженерия','Engineering')], ['design', g('Дизайн','Дизайн','Design')], ['law', g('Право','Құқық','Law')],
-  ['psy', g('Психология','Психология','Psychology')], ['unsure', g('Пока не знаю','Әзірге білмеймін','Not sure yet')]
+  ['psy', g('Психология','Психология','Psychology')],
+  ['econ', g('Экономика и финансы','Экономика және қаржы','Economics and finance')], ['math', g('Математика и физика','Математика және физика','Maths and physics')],
+  ['sci', g('Биология и химия','Биология және химия','Biology and chemistry')], ['arch', g('Архитектура','Сәулет','Architecture')],
+  ['arts', g('Искусство, музыка, кино','Өнер, музыка, кино','Arts, music, film')], ['media', g('Журналистика и медиа','Журналистика және медиа','Journalism and media')],
+  ['intl', g('Международные отношения','Халықаралық қатынастар','International relations')], ['lang', g('Языки и перевод','Тілдер және аударма','Languages and translation')],
+  ['edu', g('Педагогика','Педагогика','Teaching')], ['tour', g('Туризм и гостеприимство','Туризм және қонақжайлылық','Tourism and hospitality')],
+  ['env', g('Экология и агро','Экология және агро','Environment and agriculture')],
+  ['unsure', g('Пока не знаю','Әзірге білмеймін','Not sure yet')], ['other', g('Другое — напишу сам(а)','Басқа — өзім жазамын','Something else — I\'ll type it')]
 ];
+
+/* Fields added in November 2026 have no programmes or university tags of their own yet: they match the nearest
+   original fields (a university with Business also fits Economics). "Not sure" and "Something else" match everything. */
+export const FIELD_NEAR = {
+  econ:['biz'], math:['it', 'eng'], sci:['med', 'eng'], arch:['design', 'eng'], arts:['design'], media:['design', 'biz', 'psy'],
+  intl:['law', 'biz'], lang:['law', 'psy'], edu:['psy'], tour:['biz'], env:['eng', 'biz']
+};
+export const fieldFits = (list, f) => !f || f === 'unsure' || f === 'other' || list.includes('all') || list.includes(f) || (FIELD_NEAR[f] || []).some(x => list.includes(x));
 
 export const STATUSES = [
   ['prep', g('Готовлю','Дайындап жатырмын','Preparing')], ['sent', g('Подано','Жіберілді','Submitted')], ['admit', g('Принят(а)','Қабылданды','Admitted')],
