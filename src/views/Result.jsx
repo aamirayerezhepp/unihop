@@ -12,6 +12,9 @@ import { NOTES } from '../data/unis.js';
 import { findInCatalog } from '../data/catalog.js';
 import { profileFacts, optLabel } from '../data/questions.js';
 import { matchAll, suggestions, chances, programTitle, BASKET_SIZE } from '../lib/match.js';
+import CostLine from '../components/CostLine.jsx';
+import { costOf, affordable, RATE_DATE, RATE_SOURCE } from '../lib/costs.js';
+import { fmtDate } from '../lib/dates.js';
 import { UNT_SOURCE } from '../data/unt.js';
 import { MIN_SOURCE } from '../lib/unt.js';
 import { track, analyticsOn } from '../lib/analytics.js';
@@ -111,12 +114,31 @@ export default function Result(){
 
 /* Three compact columns: name, country, one funding line, "+ add to list"; six per basket, the rest behind "Show more". */
 function Baskets({ pre, onAdd, isAdded }){
-  const { t, L } = useApp();
+  const { state, t, L, lang } = useApp();
   const [open, setOpen] = useState({});
+  const [onlyOk, setOnlyOk] = useState(false);
+  const p = state.profile;
+  const costs = {};
+  for (const k of BASKETS) for (const u of pre[k]) { const c = costOf(u); costs[u.n] = {c, tag:affordable(c, p)}; }
+  const fits = u => ['ok', 'edge'].includes(costs[u.n].tag);
+  const all = BASKETS.flatMap(k => pre[k]);
+  const canFilter = all.some(u => costs[u.n].tag !== null), nFits = all.filter(fits).length, nUnknown = all.filter(u => costs[u.n].tag === 'unknown').length;
+  const sources = [...new Set(all.flatMap(u => [costs[u.n].c.tuition, costs[u.n].c.living]).filter(Boolean).map(x => x.src))];
   return (
+    <>
+    <div className="stack" style={{gap:8}}>
+      {canFilter && (
+        <div className="row">
+          <button type="button" className="pill" aria-pressed={onlyOk} onClick={() => setOnlyOk(x => !x)}>{t('cost.filter')} · {nFits}</button>
+          {onlyOk && <span className="small muted" role="status">{t('cost.filterNote', nUnknown)}</span>}
+        </div>
+      )}
+      <p className="small muted measure">{t('cost.note', fmtDate(RATE_DATE, lang))} <a href={RATE_SOURCE} target="_blank" rel="noopener">{t('cost.rate')}</a></p>
+      <details className="small"><summary className="bold">{t('cost.src')}</summary><ul className="srcs">{sources.map(s => <li key={s}><a href={s} target="_blank" rel="noopener">{new URL(s).hostname.replace(/^www\./, '')}</a></li>)}</ul></details>
+    </div>
     <div className="grid3">
       {BASKETS.map(key => {
-        const list = pre[key], shown = open[key] ? list : list.slice(0, BASKET_SIZE);
+        const list = onlyOk ? pre[key].filter(fits) : pre[key], shown = open[key] ? list : list.slice(0, BASKET_SIZE);
         return (
           <div key={key} className={'res ' + key}>
             <span className="label">{t('res.' + key)}</span>
@@ -130,6 +152,7 @@ function Baskets({ pre, onAdd, isAdded }){
                       <b>{u.n} · {L(UNI_COUNTRY[u.c])}</b>
                       <span className="muted">{L(NOTES[u.note])}{u.checkCost ? ` · ${t('pre.checkCost')}` : ''}{u.freeOnly ? ` · ${t('pre.freeOnly')}` : ''}</span>
                       {u.unt && <span className="muted unt">{L(u.unt)}</span>}
+                      <CostLine c={costs[u.n].c} tag={costs[u.n].tag} />
                     </div>
                     {isAdded(u)
                       ? <span className="added">{t('res.added')}</span>
@@ -137,7 +160,7 @@ function Baskets({ pre, onAdd, isAdded }){
                   </li>
                 ))}
               </ul>
-            ) : <p className="small muted">{key === 'safe' ? t('pre.emptySafe') : t('pre.empty')}</p>}
+            ) : <p className="small muted">{onlyOk ? t('cost.empty') : key === 'safe' ? t('pre.emptySafe') : t('pre.empty')}</p>}
             {list.length > BASKET_SIZE && (
               <button type="button" className="morebtn" aria-expanded={!!open[key]} onClick={() => setOpen({...open, [key]:!open[key]})}>
                 {open[key] ? t('res.collapse') : t('pre.more', list.length - BASKET_SIZE)}
@@ -147,6 +170,7 @@ function Baskets({ pre, onAdd, isAdded }){
         );
       })}
     </div>
+    </>
   );
 }
 

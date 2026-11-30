@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { useApp } from '../state/AppState.jsx';
 import { Cabinet, PageHead } from '../components/Shell.jsx';
 import { BASKETS, CHECKS, STATUSES } from '../data/reference.js';
@@ -8,11 +8,18 @@ import { ProgramDetails } from '../components/ProgramCard.jsx';
 import { programById } from '../data/programs.js';
 import UniLogo from '../components/UniLogo.jsx';
 
+const Compare = lazy(() => import('../components/Compare.jsx'));   // costs and programmes load only when comparing
+const MAX_CMP = 3;
+
 const EMPTY_FORM = {name:'', kind:'uni', basket:'', deadline:'', url:'', approx:false, from:''};
 
 export default function List(){
   const { state, update, addApp, t, L, lang } = useApp();
   const [confirmDel, setConfirmDel] = useState(null);
+  const [cmp, setCmp] = useState([]);
+  const [cmpOpen, setCmpOpen] = useState(false);
+  const cmpApps = cmp.map(id => state.apps.find(a => a.id === id)).filter(Boolean);
+  const toggleCmp = id => setCmp(x => x.includes(id) ? x.filter(y => y !== id) : x.length < MAX_CMP ? [...x, id] : x);
   const [form, setForm] = useState(EMPTY_FORM);
   const [err, setErr] = useState('');
 
@@ -37,6 +44,13 @@ export default function List(){
         <div className="stat"><b>{count(['admit', 'wait', 'reject'])}</b><span>{t('apps.answered')}</span></div>
       </div>
 
+      {apps.filter(a => a.kind !== 'grant').length > 1 && !cmpOpen && (
+        <div className="row">
+          <button type="button" className="btn ghost sm" disabled={cmpApps.length < 2} onClick={() => setCmpOpen(true)}>{t('cmp.open', cmpApps.length)}</button>
+          {cmpApps.length < 2 && <span className="small muted">{t('cmp.hint')}</span>}
+        </div>
+      )}
+      {cmpOpen && cmpApps.length > 1 && <Suspense fallback={null}><Compare apps={cmpApps} onClose={() => setCmpOpen(false)} /></Suspense>}
       {apps.length ? apps.map(a => {
         const d = a.deadline ? daysLeft(a.deadline) : null;
         const ready = CHECKS.filter(([k]) => a.checks && a.checks[k]).length;
@@ -54,6 +68,9 @@ export default function List(){
                   : t('apps.noDeadline')}</p>
                 {(a.noteKey || a.note || a.approx) && <p className="small muted">{a.noteKey ? t(a.noteKey) : a.note || t('cat.approxNote')}</p>}
                 {a.url && <a className="small bold" href={a.url} target="_blank" rel="noopener">{t('apps.site')}</a>}
+                {a.kind !== 'grant' && state.apps.filter(x => x.kind !== 'grant').length > 1 && (
+                  <label className="small cmp-pick"><input type="checkbox" checked={cmp.includes(a.id)} disabled={!cmp.includes(a.id) && cmpApps.length >= MAX_CMP} onChange={() => toggleCmp(a.id)} /> {t('cmp.pick')}</label>
+                )}
                 {a.programId && programById(a.programId) && <details className="progdet"><summary className="small bold">{t('apps.progDetails')}</summary><ProgramDetails pr={programById(a.programId)} /></details>}
               </div>
               <label className="small bold field-inline">{t('apps.status')}

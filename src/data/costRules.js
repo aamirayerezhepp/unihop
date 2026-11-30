@@ -1,0 +1,42 @@
+/* Yearly costs that follow from official rules. Every amount was read on the page in `src` on 30 November 2026.
+   A country or university that is not here has no confirmed amount: the site says "not found". Do not add a number
+   from a search summary, a blog or memory.
+   Not added on purpose: Finland (its immigration site blocks automated reading), Estonia (the official page contradicts
+   itself: €300–500 in total, but about €300 for food and €150–350 for a dormitory alone), Quebec (its own amounts). */
+const g = (ru, kz, en) => ({ru, kz, en});
+export const READ = '2026-11-30';
+
+/* Living costs of one student for a year, without tuition. */
+export const LIVING = {
+  de:{min:900 * 12, max:1200 * 12, cur:'EUR', src:'https://www.daad.de/en/studying-in-germany/living-in-germany/finances/', what:g('DAAD: €900–1 200 в месяц','DAAD: айына €900–1 200','DAAD: €900–1,200 a month')},
+  uk:{min:1203 * 9, max:1203 * 9, cur:'GBP', src:'https://www.gov.uk/student-visa/money', what:g('требование визы: £1 203 в месяц, 9 месяцев','виза талабы: айына £1 203, 9 ай','visa requirement: £1,203 a month for 9 months')},
+  ca:{min:23448, max:23448, cur:'CAD', src:'https://www.canada.ca/en/immigration-refugees-citizenship/services/study-canada/study-permit/get-documents/financial-support.html', what:g('требование визы, без дороги','виза талабы, жол шығынынсыз','study permit requirement, without travel')},
+  nl:{min:Math.round(1130.77 * 12), max:Math.round(1130.77 * 12), cur:'EUR', src:'https://ind.nl/en/required-amounts-income-requirements', what:g('требование визы: €1 130,77 в месяц (до конца 2026)','виза талабы: айына €1 130,77 (2026 соңына дейін)','permit requirement: €1,130.77 a month (until end of 2026)')},
+  at:{min:Math.round(722.58 * 12), max:Math.round(722.58 * 12), cur:'EUR', src:'https://oead.at/en/to-austria/entry-and-residence/residence-permit-student-no-mobility-programme', what:g('требование визы до 24 лет: €722,58 в месяц','24 жасқа дейінгі виза талабы: айына €722,58','permit requirement under 24: €722.58 a month')},
+  se:{min:10656 * 12, max:10656 * 12, cur:'SEK', src:'https://www.migrationsverket.se/en/you-want-to-apply/study/higher-education.html', what:g('требование визы 2026: 10 656 крон в месяц','2026 виза талабы: айына 10 656 крона','2026 permit requirement: SEK 10,656 a month')},
+  dk:{min:89112, max:89112, cur:'DKK', src:'https://www.nyidanmark.dk/en-GB/You-want-to-apply/Study/Higher-education', what:g('требование визы 2026','2026 виза талабы','2026 permit requirement')},
+  ie:{min:10000, max:10000, cur:'EUR', src:'https://www.irishimmigration.ie/coming-to-study-in-ireland/what-are-my-study-options/a-fee-paying-private-primary-or-secondary-school/information-on-student-finances/', what:g('оценка миграционной службы на учебный год','көші-қон қызметінің оқу жылына бағасы','immigration service estimate for an academic year')},
+  lv:{min:700 * 12, max:800 * 12, cur:'EUR', src:'https://www.studyinlatvia.eu/survival-guide/cost-of-living-in-latvia', what:g('Study in Latvia: €700–800 в месяц с жильём','Study in Latvia: тұрғын үймен айына €700–800','Study in Latvia: €700–800 a month with housing')},
+  lt:{min:500 * 12, max:800 * 12, cur:'EUR', src:'https://old.studyin.lt/faq/', what:g('Study in Lithuania: €500–800 в месяц с жильём','Study in Lithuania: тұрғын үймен айына €500–800','Study in Lithuania: €500–800 a month with housing')},
+  jp:{min:105000 * 12, max:105000 * 12, cur:'JPY', src:'https://www.studyinjapan.go.jp/en/life/cost-of-living/', what:g('среднее по стране, 2023; в Токио дороже','ел бойынша орташа, 2023; Токиода қымбатырақ','national average, 2023; Tokyo is more expensive')},
+  kr:{min:750000 * 12, max:1000000 * 12, cur:'KRW', src:'https://www.studyinkorea.go.kr/ko/life/livingExpense.do', what:g('Study in Korea: 750 000–1 000 000 вон в месяц','Study in Korea: айына 750 000–1 000 000 вон','Study in Korea: KRW 750,000–1,000,000 a month')}
+};
+/* London has its own amount; Quebec is not confirmed. */
+const LONDON = {min:1570 * 9, max:1570 * 9, cur:'GBP', src:LIVING.uk.src, what:g('требование визы в Лондоне: £1 570 в месяц, 9 месяцев','Лондондағы виза талабы: айына £1 570, 9 ай','visa requirement in London: £1,570 a month for 9 months')};
+export const LIVING_UNI = {
+  'Imperial College London':LONDON, 'London School of Economics':LONDON, 'University College London':LONDON, "King's College London":LONDON,
+  'Queen Mary University of London':LONDON, 'Middlesex University':LONDON, 'University of Greenwich':LONDON, 'University of Westminster':LONDON,
+  'Kingston University':LONDON, 'Brunel University of London':LONDON,
+  'McGill University':null, 'Université de Montréal':null, 'Concordia University':null
+};
+
+/* Tuition of a bachelor's student from outside the EU for a year. */
+const DE = {min:0, max:0, cur:'EUR', src:LIVING.de.src, what:g('в государственных вузах обычно бесплатно; есть семестровый взнос','мемлекеттік ЖОО-да әдетте тегін; семестрлік жарна бар','usually free at state universities; there is a semester contribution')};
+const BW = {min:3000, max:3000, cur:'EUR', src:LIVING.de.src, what:g('Баден-Вюртемберг: €1 500 за семестр для граждан не из ЕС','Баден-Вюртемберг: ЕО-дан тыс азаматтарға семестріне €1 500','Baden-Württemberg: €1,500 a semester for non-EU citizens')};
+const FR = {min:2902, max:2902, cur:'EUR', src:'https://www.campusfrance.org/en/tuition-fees-France', what:g('госвузы, 2026/27','мемлекеттік ЖОО, 2026/27','public universities, 2026/27')};
+export const TUITION = {de:DE, fr:FR};
+/* null = the country rule does not apply: Bavarian universities set their own fees; PSL and Sciences Po have other rules. */
+export const TUITION_UNI = {
+  'Heidelberg University':BW, 'Karlsruhe Institute of Technology':BW, 'University of Freiburg':BW, 'University of Mannheim':BW, 'University of Stuttgart':BW,
+  'TU München':null, 'LMU München':null, 'Sciences Po':null, 'PSL University':null
+};
