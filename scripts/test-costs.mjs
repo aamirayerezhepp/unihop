@@ -27,7 +27,10 @@ ok(uni('PSL University').tuition === null && uni('University of Bordeaux').tuiti
 ok(uni('McGill University').living === null && uni('University of Toronto').living.min === 23448, 'Quebec is not covered by the federal amount');
 ok(uni('Imperial College London').living.min > uni('University of Leeds').living.min, 'London costs more');
 ok(uni('University of Helsinki').living === null && uni('University of Tartu').living === null, 'Finland and Estonia stay unknown');
-ok(uni('MIT').tuition === null || uni('MIT').tuition.cur === 'USD', 'a US university without data stays unknown');
+ok(uni('MIT').tuition.cur === 'USD' && uni('MIT').kzt, 'MIT is found under another address');
+ok(uni('Green River College').tuition === null && uni('Bellevue College').tuition === null, 'a misleading US amount is left out');
+ok(/иностранцам/.test(uni('Purdue University').tuition.what.ru), 'the US amount says it may be higher for international students');
+ok(uni('KBTU').tuition.max === 3000000 && uni('Satbayev University').tuition.max === 1300000 && uni('KIMEP University').tuition === null, 'price lists of Kazakhstan universities');
 
 /* budget */
 const de = uni('TU Berlin');

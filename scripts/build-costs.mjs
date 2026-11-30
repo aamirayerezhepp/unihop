@@ -7,7 +7,8 @@
    Others  — src/data/costRules.js: amounts read by a person on the official page named there.
 
    node scripts/build-costs.mjs            rebuilds from the cache and fresh rates
-   node scripts/build-costs.mjs --fetch    also asks the API for missing US universities (stops at the limit) */
+   node scripts/build-costs.mjs --fetch    also asks the API for missing US universities (stops at the limit)
+   node scripts/build-costs.mjs --csv path reads Most-Recent-Cohorts-Institution.csv from https://collegescorecard.ed.gov/data/ instead */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { UNIS } from '../src/data/unis.js';
@@ -30,12 +31,32 @@ if (!y || lost.length) throw new Error('rates: missing ' + (lost.join(', ') || '
 const base = u => { try { return new URL(/^http/.test(u) ? u : 'https://' + u).hostname.toLowerCase().split('.').slice(-2).join('.'); } catch (e) { return ''; } };
 const site = new Map(CATALOG.map(r => [r[0], base(r[4])]));
 let cache = existsSync(cachePath) ? JSON.parse(readFileSync(cachePath, 'utf8')) : [];
-const us = UNIS.filter(u => u.c === 'us');
+/* The data set has another address for these universities than our catalog. */
+site.set('MIT', 'mit.edu'); site.set('Washington University in St. Louis', 'washu.edu');
+/* The published out-of-state tuition is for US citizens from other states. The Washington State colleges charge those far
+   less than international students, so their amount would mislead and is left out. */
+const SKIP = new Set(['Green River College', 'Bellevue College']);
+const us = UNIS.filter(u => u.c === 'us' && !SKIP.has(u.n));
 const API_NAME = {'MIT':'Massachusetts Institute of Technology', 'Caltech':'California Institute of Technology', 'Penn State University':'Pennsylvania State University'};
 const find = u => {
-  const same = cache.filter(s => base(s['school.school_url'] || '') === site.get(u.n) && s['latest.cost.tuition.out_of_state']);
+  const same = cache.filter(s => base(s['school.school_url'] || '') === site.get(u.n) && s['school.main_campus'] === 1 && s['latest.cost.tuition.out_of_state']);
   return same.sort((a, b) => (b['latest.student.size'] || 0) - (a['latest.student.size'] || 0))[0] || null;   // the main campus is the largest
 };
+/* The full file of the same data set: quoted CSV, one line per institution. */
+const csvPath = process.argv.includes('--csv') ? process.argv[process.argv.indexOf('--csv') + 1] : null;
+if (csvPath) {
+  const split = line => { const r = []; let v = '', q = false; for (const ch of line) { if (ch === '"') q = !q; else if (ch === ',' && !q) { r.push(v); v = ''; } else v += ch; } r.push(v); return r; };
+  const lines = readFileSync(csvPath, 'utf8').split(/\r?\n/), head = split(lines[0].replace(/^[^A-Z]+/, ''));
+  const COLS = {id:'UNITID', 'school.name':'INSTNM', 'school.school_url':'INSTURL', 'school.main_campus':'MAIN', 'latest.cost.tuition.out_of_state':'TUITIONFEE_OUT', 'latest.cost.roomboard.oncampus':'ROOMBOARD_ON', 'latest.cost.roomboard.offcampus':'ROOMBOARD_OFF',
+    'latest.cost.otherexpense.oncampus':'OTHEREXPENSE_ON', 'latest.cost.otherexpense.offcampus':'OTHEREXPENSE_OFF', 'latest.cost.booksupply':'BOOKSUPPLY', 'latest.student.size':'UGDS'};
+  const at = Object.fromEntries(Object.entries(COLS).map(([k, c]) => { const i = head.indexOf(c); if (i < 0) throw new Error('csv: no column ' + c); return [k, i]; }));
+  const text = new Set(['school.name', 'school.school_url']);
+  const rows = lines.slice(1).filter(Boolean).map(split);
+  const bad = rows.filter(r => r.length !== head.length).length;
+  if (bad) throw new Error(`csv: ${bad} rows have a different number of columns`);
+  cache = rows.map(r => Object.fromEntries(Object.entries(at).map(([k, i]) => [k, text.has(k) ? r[i] : /^-?\d+(\.\d+)?$/.test(r[i]) ? Number(r[i]) : null])));
+  console.log(`csv: ${cache.length} institutions`);
+}
 if (process.argv.includes('--fetch')) {
   const F = 'id,school.name,school.school_url,school.main_campus,latest.cost.tuition.out_of_state,latest.cost.roomboard.oncampus,latest.cost.roomboard.offcampus,latest.cost.otherexpense.oncampus,latest.cost.otherexpense.offcampus,latest.cost.booksupply,latest.student.size';
   for (const u of us.filter(x => !find(x))) {

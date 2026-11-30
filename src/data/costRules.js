@@ -38,7 +38,10 @@ const FR = {min:2902, max:2902, cur:'EUR', src:'https://www.campusfrance.org/en/
 export const TUITION = {de:DE, fr:FR};
 /* null = the country rule does not apply: Bavarian universities set their own fees; PSL and Sciences Po have other rules. */
 export const TUITION_UNI = {
-  /* Kazakhstan: paid study of a citizen, per year */
+  /* Kazakhstan: paid study of a citizen, per year. KIMEP is left out: its price list has two prices of a credit without saying whose. */
+  'Satbayev University':{min:1000000, max:1300000, cur:'KZT', src:'https://official.satbayev.university/ru/dlya-studentov/stoimost-obucheniya', what:g('приём 2026/27, для физических лиц','2026/27 қабылдау, жеке тұлғаларға','2026/27 intake, individuals')},
+  'Baitursynov University':{min:549000, max:549000, cur:'KZT', src:'https://ksu.edu.kz/ru/about/prejskurant-kru/', what:g('приём 2026, первый курс','2026 қабылдау, бірінші курс','2026 intake, year one')},
+  'KBTU':{min:2100000, max:3000000, cur:'KZT', src:'https://kbtu.edu.kz/ru/priemnaya-komissiya-kbtu', what:g('2026/27: 35 000 или 50 000 ₸ за кредит, посчитано на 60 кредитов; есть льготы','2026/27: кредиті 35 000 немесе 50 000 ₸, 60 кредитке есептелген; жеңілдіктер бар','2026/27: 35,000 or 50,000 ₸ a credit, counted for 60 credits; discounts exist')},
   'Astana IT University':{min:2500000, max:2500000, cur:'KZT', src:'https://astanait.edu.kz/ru/bachelor', what:g('бакалавриат, 2026/27','бакалавриат, 2026/27','bachelor’s, 2026/27')},
   'Kazakh-German University':{min:2500000, max:2500000, cur:'KZT', src:'https://dku.kz/ru/stoimost-obucheniya-i-stipendii', what:g('базовая плата, фиксируется на весь срок; внутренние стипендии 15–50%','базалық ақы, бүкіл мерзімге бекітіледі; ішкі стипендиялар 15–50%','base fee, fixed for the whole programme; internal grants of 15–50%')},
   'Turan University':{min:1265000, max:1814700, cur:'KZT', src:'https://turan.edu.kz/en/tuition-fee', what:g('очно, 4 года, 2026/27; английское отделение дороже','күндізгі, 4 жыл, 2026/27; ағылшын бөлімі қымбатырақ','full-time, 4 years, 2026/27; the English branch costs more')},

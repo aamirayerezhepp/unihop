@@ -7,12 +7,14 @@ export { RATE_DATE, RATE_SOURCE };
 
 const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 export const toKzt = (v, cur) => has(RATES, cur) ? v * RATES[cur] : null;
-const US_WHAT = {ru:'данные Департамента образования США', kz:'АҚШ Білім департаментінің деректері', en:'US Department of Education data'};
+const US_WHAT = {ru:'Департамент образования США', kz:'АҚШ Білім департаменті', en:'US Department of Education'};
+/* The published amount is for US residents of other states; some universities charge international students more. */
+const US_FEE = {ru:'для жителей других штатов; иностранцам бывает дороже', kz:'басқа штат тұрғындарына; шетелдіктерге қымбатырақ болуы мүмкін', en:'for residents of other states; may be higher for international students'};
 
 /* u = {n, c}: a university of the estimate. */
 export function costOf(u){
   const us = u.c === 'us' && has(US_COSTS, u.n) ? US_COSTS[u.n] : null;
-  const tuition = us ? {min:us[0], max:us[0], cur:'USD', src:US_SOURCE, what:US_WHAT}
+  const tuition = us ? {min:us[0], max:us[0], cur:'USD', src:US_SOURCE, what:US_FEE}
     : has(TUITION_UNI, u.n) ? TUITION_UNI[u.n] : TUITION[u.c] || null;
   const living = us ? (us[1] ? {min:us[1], max:us[2], cur:'USD', src:US_SOURCE, what:US_WHAT} : null)
     : has(LIVING_UNI, u.n) ? LIVING_UNI[u.n] : LIVING[u.c] || null;
