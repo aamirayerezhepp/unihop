@@ -5,6 +5,7 @@ import { GRANTS, grantDue } from '../data/grants.js';
 import { DEADLINE_TYPES, UNI_COUNTRY } from '../data/reference.js';
 import { fmtShort } from '../lib/dates.js';
 import UniLogo from './UniLogo.jsx';
+import { worldRow, worldAlt } from '../lib/worldRows.js';
 
 const fold = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 const LOCALE = {ru:'ru', kz:'kk', en:'en'};
@@ -13,7 +14,7 @@ const names = v => typeof v === 'object' ? [v.ru, v.kz, v.en].join(' ') : v || '
 
 /* Searchable dropdown for "Мой список": the university catalog, or the scholarships when kind is "grant".
    Soonest deadlines first; search by name, other name and country; ↑ ↓ Enter Esc work. Free text is allowed.
-   For universities, from 3 letters on it also searches the world list (~33 000, loaded on first use) below the catalog. */
+   For universities, from 3 letters on it also searches the world list (~32 000, loaded on first use) below the catalog. */
 export default function CatalogCombo({ id, kind, value, onType, onPick }){
   const { t, L, lang } = useApp();
   const [open, setOpen] = useState(false);
@@ -39,7 +40,7 @@ export default function CatalogCombo({ id, kind, value, onType, onPick }){
   useEffect(() => {
     if (!wantWorld || world) return;
     let alive = true;
-    import('../data/world.js').then(m => { if (alive) setWorld(m.WORLD.map(([n, c, d = '', logo = '']) => ({n, c, d, logo, s:fold(n + ' ' + d)}))); }).catch(() => {});
+    import('../data/world.js').then(m => { if (alive) setWorld(m.WORLD.map(worldRow)); }).catch(() => {});
     return () => { alive = false; };
   }, [wantWorld, world]);
   const country = useMemo(() => {
@@ -50,7 +51,7 @@ export default function CatalogCombo({ id, kind, value, onType, onPick }){
   const inCatalog = new Set(found.map(r => r.title.toLowerCase()));
   const worldItems = wantWorld && world
     ? world.filter(r => fw.every(w => r.s.includes(w)) && !inCatalog.has(r.n.toLowerCase())).slice(0, 25)
-      .map(r => ({key:'w:' + r.c + r.n, title:r.n, sub:`${country(r.c)} · ${t('cat.world')}`, url:r.d ? 'https://' + r.d : '', domain:r.d, logo:r.logo}))
+      .map(r => ({key:'w:' + r.c + r.n, title:r.n, alt:worldAlt(r, lang) || undefined, sub:`${country(r.c)} · ${t('cat.world')}`, url:r.d ? 'https://' + r.d : '', domain:r.d, logo:r.logo}))
     : [];
   const items = [...found, ...worldItems];
 

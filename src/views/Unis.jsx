@@ -4,11 +4,11 @@ import { Cabinet, PageHead } from '../components/Shell.jsx';
 import UniLogo from '../components/UniLogo.jsx';
 import { WORLD } from '../data/world.js';
 import { findInCatalog } from '../data/catalog.js';
+import { foldName as fold, worldRow, worldAlt } from '../lib/worldRows.js';
 
 const LOCALE = {ru:'ru', kz:'kk', en:'en'};
 const PAGE = 60;
 const POPULAR = ['kz', 'us', 'gb', 'ca', 'de', 'it', 'nl', 'pl', 'hu', 'cz', 'tr', 'kr', 'cn', 'jp', 'my', 'ae'];
-const fold = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ı/g, 'i').replace(/ł/g, 'l');
 
 /* Every university in the open world list (scripts/build-world.mjs): search by name or site, filter by country,
    logo, link to the site and "+ add to my list". Requirements and dates are not checked here — the page says so. */
@@ -24,7 +24,7 @@ export default function Unis(){
     return c => { try { return (dn && dn.of(c.toUpperCase())) || c.toUpperCase(); } catch (e) { return c.toUpperCase(); } };
   }, [lang]);
 
-  const rows = useMemo(() => WORLD.map(([n, c, d = '', logo = '']) => ({n, c, d, logo, s:fold(n + ' ' + d)})), []);
+  const rows = useMemo(() => WORLD.map(worldRow), []);
   const countries = useMemo(() => {
     const count = {};
     for (const r of rows) count[r.c] = (count[r.c] || 0) + 1;
@@ -33,7 +33,7 @@ export default function Unis(){
 
   const words = fold(q).split(/\s+/).filter(Boolean);
   /* With a query, names that start with it come first, then names that contain it, then matches by site only. */
-  const rank = r => { const n = fold(r.n); return n.startsWith(words.join(' ')) || n.startsWith('university of ' + words.join(' ')) ? 0 : words.every(w => n.includes(w)) ? 1 : 2; };
+  const rank = r => { const all = [r.n, r.ru, r.kk].map(fold); return all.some(n => n.startsWith(words.join(' ')) || n.startsWith('university of ' + words.join(' '))) ? 0 : words.every(w => all.some(n => n.includes(w))) ? 1 : 2; };
   const found = rows.filter(r => (!cc || r.c === cc) && words.every(w => r.s.includes(w)));
   const list = words.length ? found.map(r => [rank(r), r]).sort((a, b) => a[0] - b[0]).map(x => x[1]) : found;
   const added = r => state.apps.some(a => a.name === r.n);
@@ -71,6 +71,7 @@ export default function Unis(){
               <UniLogo name={r.n} domain={r.d} logo={r.logo} size={36} />
               <div className="grow">
                 <b>{r.n}</b>
+                {worldAlt(r, lang) && <span className="small">{worldAlt(r, lang)}</span>}
                 <span className="small muted">{country(r.c)}{r.d && <> · <a href={'https://' + r.d} target="_blank" rel="noopener">{r.d}</a></>}</span>
               </div>
               {added(r) ? <span className="added">{t('res.added')}</span> : <button type="button" className="addbtn" onClick={() => add(r)}>{t('res.add')}</button>}

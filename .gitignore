@@ -12,3 +12,5 @@ dist-artifact
 # Ключи сервисного аккаунта Firebase — никогда в репозиторий
 *-firebase-adminsdk-*.json
 service-account*.json
+
+scripts/cache/world/
