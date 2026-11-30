@@ -8,6 +8,7 @@ import { FIELDS, REGIONS, COUNTRIES, fieldFits } from '../data/reference.js';
 const clipField = s => String(s || '').trim().slice(0, 60);
 import { ieltsNum, fmtMoney, OTHER_TESTS } from '../data/questions.js';
 import { today, isoOf, fmtDate } from './dates.js';
+import { untVerdict, untText } from './unt.js';
 
 const g = (ru, kz, en) => ({ru, kz, en});
 const fx = fn => ({ru:fn('ru'), kz:fn('kz'), en:fn('en')});      // build a text in all languages from one template
@@ -115,6 +116,15 @@ export function evaluate(pr, p){
     if (school.status === 'ok') adm.check.push(school.text);
     else if (school.status === 'no') { adm.hard.push('school'); adm.miss.push(school.text); }
     else adm.check.push(school.text);
+  }
+
+  /* UNT: only for Kazakhstan universities that have grant data */
+  const unt = pr.country === 'kz' && p.country === 'kz' ? untVerdict(pr.uni, p) : null;
+  if (unt) {
+    const line = untText(unt);
+    if (unt.below || unt.basket === 'dream') adm.improve.push(line);
+    else if (unt.basket) adm.why.push(line);
+    else adm.check.push(line);
   }
 
   /* grades, exams, preparation, other documents */
@@ -243,7 +253,7 @@ export function suggestions(p){
 export function unverified(p){
   const regs = p.regions || [];
   return UNIS.filter(u => (!regs.length || regs.includes('unsure') || regs.includes(u.r)) && fieldFits(u.f, p.field))
-    .filter(u => !isVerifiedUni(u.n));
+    .filter(u => !isVerifiedUni(u.n) || (u.r === 'kz' && !verifiedInField(u.n, p.field)));
 }
 
 /* A catalogue university that already has a verified programme is shown only once — as the verified programme. */
@@ -251,6 +261,12 @@ const VERIFIED_UNIS = PROGRAMS.map(pr => pr.uni.toLowerCase());
 const isVerifiedUni = name => {
   const n = name.toLowerCase();
   return VERIFIED_UNIS.some(v => v.includes(n) || n.includes(v.split(' (')[0]));
+};
+
+/* For Kazakhstan a university leaves the estimate only when its verified programme is in the student's own field. */
+const verifiedInField = (name, f) => {
+  const n = name.toLowerCase();
+  return PROGRAMS.some(pr => { const v = pr.uni.toLowerCase(); return (v.includes(n) || n.includes(v.split(' (')[0])) && inField(pr, f); });
 };
 
 /* ---------- Preliminary matching over the 140-university catalogue (src/data/unis.js) ----------
@@ -296,6 +312,10 @@ export function chances(p){
     const item = {...u, d,
       checkCost:p.funding === 'self' && (u.fund === 'paid' || u.fund === 'low'),   // no prices in the catalogue
       freeOnly:p.funding === 'full' && u.fund === 'free'};                          // free tuition is not a full grant
+    /* Kazakhstan: with a UNT score the basket comes from last year's grant scores, not from the rough estimate. */
+    const v = u.r === 'kz' ? untVerdict(u.n, p) : null;
+    if (v) item.unt = untText(v);
+    if (v && v.basket) { item.d = v.d; out[v.basket].push(item); continue; }
     (d > 1 ? out.dream : d < -1 ? out.safe : out.real).push(item);
   }
   for (const k of ['dream', 'real', 'safe']) out[k].sort((a, b) => Math.abs(a.d) - Math.abs(b.d) || a.n.localeCompare(b.n));

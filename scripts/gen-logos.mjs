@@ -22,7 +22,7 @@ const domains = [...new Set(CATALOG.map(r => logoDomain(r[4])).filter(Boolean))]
    parent domain (future.utoronto.ca → utoronto.ca). Returns the first image that is at least 32 px wide. */
 async function image(url){
   try {
-    const res = await fetch(url, { signal: AbortSignal.timeout(15000), headers: { 'User-Agent': 'Mozilla/5.0 UniHop logo fetcher' } });
+    const res = await fetch(url, { signal: AbortSignal.timeout(15000), headers: { 'User-Agent': 'Mozilla/5.0 (compatible; icon-fetcher/1.0)' } });
     if (!res.ok || !/^image\//.test(res.headers.get('content-type') || '')) return null;
     const buf = Buffer.from(await res.arrayBuffer());
     const meta = await sharp(buf).metadata();

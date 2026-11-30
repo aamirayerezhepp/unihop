@@ -3,6 +3,7 @@ import { plural } from '../lib/dates.js';
 const num = (n, loc) => Number(n).toLocaleString(loc);
 export const V6 = {
   ru:{
+    'pf.unt':'ЕНТ', 'test.unt':'Балл', 'unt.note':'Для вузов Казахстана баллы на грант — за 2026 год, очная форма, общий конкурс. Это не прогноз: они меняются каждый год.', 'unt.src':'откуда баллы', 'unt.min':'минимальные баллы',
     'nav.news':'Новости', 'nav.unis':'Все вузы мира',
     'tile.news':'Ближайшие события', 'tile.unis':'Вузов в базе',
     'news.h1':'Новости', 'news.sub':'Олимпиады, хакатоны, конкурсы, выставки и летние школы — ближайшие сверху.',
@@ -21,6 +22,7 @@ export const V6 = {
     'cat.world':'из списка всех вузов мира, срок смотри на сайте', 'test.fieldOther':'Твоё направление', 'test.fieldOtherPh':'Например, кибербезопасность или анимация'
   },
   kz:{
+    'pf.unt':'ҰБТ', 'test.unt':'Балл', 'unt.note':'Қазақстан ЖОО-ларының грант балдары — 2026 жыл, күндізгі бөлім, жалпы конкурс. Бұл болжам емес: жыл сайын өзгереді.', 'unt.src':'балдар қайдан', 'unt.min':'ең төменгі балдар',
     'nav.news':'Жаңалықтар', 'nav.unis':'Әлемнің барлық ЖОО-сы',
     'tile.news':'Жақын іс-шаралар', 'tile.unis':'Базадағы ЖОО',
     'news.h1':'Жаңалықтар', 'news.sub':'Олимпиадалар, хакатондар, байқаулар, көрмелер және жазғы мектептер — жақындары жоғарыда.',
@@ -39,6 +41,7 @@ export const V6 = {
     'cat.world':'әлемнің барлық ЖОО тізімінен, мерзімін сайттан қара', 'test.fieldOther':'Сенің бағытың', 'test.fieldOtherPh':'Мысалы, киберқауіпсіздік немесе анимация'
   },
   en:{
+    'pf.unt':'UNT', 'test.unt':'Score', 'unt.note':'For Kazakhstan universities the grant scores are for 2026, full-time, general competition. Not a forecast: they change every year.', 'unt.src':'where the scores come from', 'unt.min':'minimum scores',
     'nav.news':'News', 'nav.unis':'All universities',
     'tile.news':'Upcoming events', 'tile.unis':'Universities in the base',
     'news.h1':'News', 'news.sub':'Olympiads, hackathons, contests, fairs and summer schools — the nearest first.',

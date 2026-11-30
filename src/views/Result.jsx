@@ -12,6 +12,8 @@ import { NOTES } from '../data/unis.js';
 import { findInCatalog } from '../data/catalog.js';
 import { profileFacts, optLabel } from '../data/questions.js';
 import { matchAll, suggestions, chances, programTitle, BASKET_SIZE } from '../lib/match.js';
+import { UNT_SOURCE } from '../data/unt.js';
+import { MIN_SOURCE } from '../lib/unt.js';
 import { track, analyticsOn } from '../lib/analytics.js';
 
 const BASKETS = ['dream', 'real', 'safe'];
@@ -82,6 +84,7 @@ export default function Result(){
         {pre.total > 0 && (
           <section className="stack">
             <div><h2>{t('pre.h')}</h2><p className="muted measure">{t('pre.note')}</p></div>
+            {(p.regions || []).includes('kz') && <p className="small muted measure">{t('unt.note')} <a href={UNT_SOURCE} target="_blank" rel="noopener">{t('unt.src')}</a> · <a href={MIN_SOURCE} target="_blank" rel="noopener">{t('unt.min')}</a></p>}
             <Baskets pre={pre} onAdd={onAdd} isAdded={isAdded} />
             <a className="bold" href="#unis">{t('pre.world')}</a>
           </section>
@@ -126,6 +129,7 @@ function Baskets({ pre, onAdd, isAdded }){
                     <div className="grow">
                       <b>{u.n} · {L(UNI_COUNTRY[u.c])}</b>
                       <span className="muted">{L(NOTES[u.note])}{u.checkCost ? ` · ${t('pre.checkCost')}` : ''}{u.freeOnly ? ` · ${t('pre.freeOnly')}` : ''}</span>
+                      {u.unt && <span className="muted unt">{L(u.unt)}</span>}
                     </div>
                     {isAdded(u)
                       ? <span className="added">{t('res.added')}</span>

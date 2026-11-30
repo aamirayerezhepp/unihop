@@ -71,6 +71,15 @@ function Extra({ q, a, set }){
       </div>
     );
   }
+  if (q.extra === 'untScore' && (a.unt === 'score' || a.unt === 'approx')) {
+    return (
+      <div className="row extra">
+        <label className="field-inline"><span className="small bold">{t('test.unt')}</span>
+          <input className="input" inputMode="numeric" maxLength={3} autoComplete="off" placeholder="0–140" value={a.untScore ?? ''}
+            onChange={e => set({untScore:e.target.value.replace(/\D/g, '')})} /></label>
+      </div>
+    );
+  }
   if (q.extra === 'fieldOther' && a.field === 'other') {
     return (
       <div className="row extra">

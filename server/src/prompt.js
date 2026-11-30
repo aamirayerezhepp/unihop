@@ -31,6 +31,7 @@ export function profileText(p, names){
   if (Array.isArray(p.langs)) out.push(`готов учиться на: ${p.langs.slice(0, 10).map(l => (names.langs[l] || {}).ru || clip(l, 4)).join(', ')}`);
   const e = oneOf('english', p.english);
   if (e) out.push(`IELTS: ${LABELS.english[e] || e}${e === 'other' && p.englishOther ? ` (${clip(p.englishOther.test, 12)} ${clip(p.englishOther.score, 10)})` : ''}`);
+  if (['score', 'approx'].includes(p.unt) && Number.isInteger(p.untScore) && p.untScore >= 0 && p.untScore <= 140) out.push(`ЕНТ: ${p.unt === 'approx' ? 'примерно ' : ''}${p.untScore}`);
   const gr = oneOf('grades', p.grades);
   if (gr) out.push(`оценки: ${LABELS.grades[gr]}${gr === 'other' && p.gradesOther ? ` (${clip(p.gradesOther.system, 10)}: ${clip(p.gradesOther.value, 10)})` : ''}`);
   if (Array.isArray(p.extra)) out.push(`достижения: ${p.extra.slice(0, 3).map(x => ({olymp:'олимпиада', project:'проект/волонтёрство', none:'пока нет'})[x] || '').filter(Boolean).join(', ')}`);

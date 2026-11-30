@@ -44,6 +44,12 @@ export const QUESTIONS = [
       ? g('Укажи экзамен и балл. Перевод в IELTS не делаю — каждый вуз сам решает, что принимать.','Емтихан мен балды көрсет. IELTS-ке айналдырмаймын — әр ЖОО нені қабылдайтынын өзі шешеді.','Enter the test and score. I don\'t convert to IELTS — each university decides what it accepts.')
       : g('Сравню с минимальным баллом каждой программы, если он известен.','Белгілі болса, әр бағдарламаның ең төменгі балымен салыстырамын.','I\'ll compare it with each programme\'s minimum, where it is known.'),
     extra:'englishOther'},
+  {key:'unt', show:a => (a.regions || []).includes('kz'), tag:g('ЕНТ','ҰБТ','UNT'), title:g('Какой у тебя балл ЕНТ?','ҰБТ балың қандай?','What is your UNT score?'),
+    opts:[['score', g('Знаю балл','Балымды білемін','I know my score')], ['approx', g('Примерно (пробный)','Шамамен (сынама)','Roughly (mock test)')], ['none', g('Ещё не сдавал(а)','Әлі тапсырған жоқпын','Not taken yet')]],
+    def:g('Сравню с прошлогодними баллами на грант. От 0 до 140.','Өткен жылғы грант балдарымен салыстырамын. 0-ден 140-қа дейін.','I will compare it with last year’s grant scores. From 0 to 140.'),
+    hint:v => v === 'none' ? g('Ничего страшного: покажу, от скольких баллов давали грант в прошлом году.','Ештеңе етпейді: өткен жылы грант неше балдан берілгенін көрсетемін.','No problem: I will show the score grants started from last year.')
+      : g('Это прошлогодние результаты, а не прогноз: баллы меняются каждый год.','Бұл өткен жылғы нәтиже, болжам емес: балдар жыл сайын өзгереді.','These are last year’s results, not a forecast: scores change every year.'),
+    extra:'untScore'},
   {...base('sat'), show:a => (a.regions || []).some(r => r === 'us' || r === 'unsure')},
   {...base('grades'), opts:[...base('grades').opts, ['other', g('У меня другая система оценок','Менде басқа бағалау жүйесі','I have a different grading system')]],
     hint:v => v === 'other' ? g('Укажи систему и средний балл — так я не ошибусь при сравнении.','Жүйе мен орташа балды көрсет — салыстырғанда қателеспеймін.','Enter your system and average so I compare correctly.') : (base('grades').hints[v] || base('grades').def),
@@ -76,6 +82,7 @@ export function answered(q, a){
   if (q.multi) return Array.isArray(v) && v.length >= (q.min || 0);
   if (v === undefined || v === null || v === '') return false;
   if (q.extra === 'englishOther' && v === 'other') return !!(a.englishOther && a.englishOther.test && String(a.englishOther.score || '').trim());
+  if (q.extra === 'untScore' && v !== 'none') { const s = String(a.untScore ?? '').trim(); return /^\d{1,3}$/.test(s) && Number(s) <= 140; }
   if (q.extra === 'fieldOther' && v === 'other') return String(a.fieldOther || '').trim().length >= 2;
   if (q.extra === 'gradesOther' && v === 'other') return !!(a.gradesOther && a.gradesOther.system && String(a.gradesOther.value || '').trim());
   if (q.extra === 'budget' && v !== 'full') return !!(a.budget && Number(a.budget.amount) > 0 && a.budget.currency);
@@ -117,6 +124,7 @@ export function profileFacts(p, lang = 'ru'){
     ['pf.langs', (p.langs || []).map(l => L(LANGS[l])).join(', ')],
     ['pf.english', eng],
     ...(p.sat && p.sat !== 'none' && p.sat !== 'nousa' ? [['pf.sat', optLabel('sat', p.sat, lang)]] : []),
+    ...(p.unt && p.unt !== 'none' && Number.isInteger(p.untScore) ? [['pf.unt', `${L(g('ЕНТ','ҰБТ','UNT'))} ${p.unt === 'approx' ? '≈ ' : ''}${p.untScore}`]] : []),
     ['pf.grades', grades],
     ['pf.extra', (p.extra || []).map(x => optLabel('extra', x, lang)).join(', ')],
     ...(p.prep && p.prep.length ? [['pf.prep', p.prep.map(x => optLabel('prep', x, lang)).join(', ')]] : []),
@@ -133,6 +141,7 @@ export function toProfile(a){
     grade:Number(a.grade), intake:Number(a.intake) || firstIntake(a.grade), country:a.country, field:a.field, fieldOther:a.field === 'other' ? String(a.fieldOther || '').trim().slice(0, 60) : null,
     regions:a.regions || [], langs:a.langs && a.langs.length ? a.langs : ['en'],
     english:a.english, englishOther:a.english === 'other' ? {test:(a.englishOther || {}).test, score:String((a.englishOther || {}).score || '').trim()} : null,
+    unt:keep('unt') || null, untScore:['score', 'approx'].includes(keep('unt')) ? Number(a.untScore) : null,
     sat:shown.has('sat') ? (a.sat || 'none') : 'nousa',
     grades:a.grades, gradesOther:a.grades === 'other' ? {system:(a.gradesOther || {}).system, value:String((a.gradesOther || {}).value || '').trim()} : null,
     extra:a.extra && a.extra.length ? a.extra : ['none'], prep:keep('prep') || [],

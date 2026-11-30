@@ -428,3 +428,6 @@ details.tech .body{color:var(--muted);margin-top:8px;max-width:62ch;display:flex
 /* Five links in the public header: one line each; between 860 and 1100 px only the first three fit. */
 .pubnav a{white-space:nowrap}
 @media (max-width:1099px){.pubnav a:nth-child(n+4){display:none}}
+
+/* UNT line under a Kazakhstan university */
+.res li .unt{display:block;margin-top:2px}
