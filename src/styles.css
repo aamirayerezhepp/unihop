@@ -427,6 +427,10 @@ details.tech .body{color:var(--muted);margin-top:8px;max-width:62ch;display:flex
 .res li .addbtn,.res li .added,.unilist li .addbtn,.unilist li .added{margin-left:auto}
 /* Five links in the public header: one line each; between 860 and 1100 px only the first three fit. */
 .pubnav a{white-space:nowrap}
+/* On phones the header has no links, so the landing shows the two main ones before the test. */
+.phone-links{display:flex;flex-wrap:wrap;gap:10px}
+.phone-links .btn{flex:1 1 auto;min-height:44px;padding:9px 16px;font-size:15px;white-space:normal;text-align:center}
+@media (min-width:860px){.phone-links{display:none}}
 @media (max-width:1099px){.pubnav a:nth-child(n+4){display:none}}
 
 /* UNT line under a Kazakhstan university */

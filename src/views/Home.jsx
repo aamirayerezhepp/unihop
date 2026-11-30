@@ -25,6 +25,7 @@ function Landing(){
         <h1>{t('land.h1')}</h1>
         <p className="lead">{t('land.lead')}</p>
         <span className="bold">{t('land.meta')}</span>
+        <nav className="phone-links" aria-label="UniHop"><a className="btn ghost" href="#news">{t('nav.news')}</a><a className="btn ghost" href="#unis">{t('nav.unis')}</a></nav>
       </div>
       <div className="hero-side"><TestCard /></div>
     </section>
