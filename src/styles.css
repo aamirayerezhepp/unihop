@@ -434,7 +434,7 @@ details.tech .body{color:var(--muted);margin-top:8px;max-width:62ch;display:flex
 
 /* Yearly cost and the comparison table */
 .res li .cost{display:block;margin-top:2px}
-.afford{display:inline-block;margin-left:6px;padding:0 8px;border-radius:999px;border:2px solid currentColor;font:700 11px/1.6 var(--f-body);white-space:nowrap}
+.afford{display:inline-block;margin:2px 0 0;padding:0 8px;border-radius:999px;border:2px solid currentColor;font:700 11px/1.5 var(--f-body);max-width:100%;box-sizing:border-box}
 .compare .afford.ok{color:var(--good)} .compare .afford.no{color:var(--crit)}
 .srcs{margin:6px 0 0;padding-left:18px;display:flex;flex-wrap:wrap;gap:4px 24px}
 .cmp-pick{display:flex;align-items:center;gap:6px;margin-top:6px;cursor:pointer;width:max-content}
@@ -446,3 +446,4 @@ details.tech .body{color:var(--muted);margin-top:8px;max-width:62ch;display:flex
 .compare tbody th{color:var(--muted);font-weight:600;min-width:84px;position:sticky;left:0;background:var(--white)}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 @media (max-width:420px){.compare th,.compare td{padding:7px 6px;min-width:88px;font-size:13px}.compare tbody th{min-width:72px;overflow-wrap:anywhere}}
+.cmp-why{display:block}

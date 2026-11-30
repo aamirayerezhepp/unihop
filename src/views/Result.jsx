@@ -120,7 +120,7 @@ function Baskets({ pre, onAdd, isAdded }){
   const p = state.profile;
   const costs = {};
   for (const k of BASKETS) for (const u of pre[k]) { const c = costOf(u); costs[u.n] = {c, tag:affordable(c, p)}; }
-  const fits = u => ['ok', 'edge'].includes(costs[u.n].tag);
+  const fits = u => ['ok', 'edge', 'tuition'].includes(costs[u.n].tag);
   const all = BASKETS.flatMap(k => pre[k]);
   const canFilter = all.some(u => costs[u.n].tag !== null), nFits = all.filter(fits).length, nUnknown = all.filter(u => costs[u.n].tag === 'unknown').length;
   const sources = [...new Set(all.flatMap(u => [costs[u.n].c.tuition, costs[u.n].c.living]).filter(Boolean).map(x => x.src))];

@@ -37,14 +37,16 @@ function total(c){
 }
 
 /* ok: even the upper end fits the family budget; edge: only the lower end does; no: more than the budget (known parts alone
-   may already show it); unknown: not enough confirmed amounts; null: no budget to compare with. */
+   may already show it); tuition: the tuition fits, living is not known;
+   unknown: not enough confirmed amounts; null: no budget to compare with. */
 export function affordable(c, p){
   const b = p && p.budget;
   if (!p || p.funding === 'full' || !b || !(Number(b.amount) > 0) || !has(RATES, b.currency)) return null;
   const B = toKzt(Number(b.amount), b.currency);
   if (c.kzt) return c.kzt.max <= B ? 'ok' : c.kzt.min <= B ? 'edge' : 'no';
   const part = [c.tuition, c.living].filter(x => x && has(RATES, x.cur)).reduce((s, x) => s + toKzt(x.min, x.cur), 0);
-  return part > B ? 'no' : 'unknown';
+  if (part > B) return 'no';
+  return c.tuition && has(RATES, c.tuition.cur) && toKzt(c.tuition.max, c.tuition.cur) <= B ? 'tuition' : 'unknown';
 }
 
 const pair = (x, lang) => x.min === x.max ? fmtMoney(x.min, x.cur, lang) : `${fmtMoney(x.min, x.cur, lang)}–${fmtMoney(x.max, x.cur, lang)}`;

@@ -2,7 +2,8 @@
    A country or university that is not here has no confirmed amount: the site says "not found". Do not add a number
    from a search summary, a blog or memory.
    Not added on purpose: Finland (its immigration site blocks automated reading), Estonia (the official page contradicts
-   itself: €300–500 in total, but about €300 for food and €150–350 for a dormitory alone), Quebec (its own amounts). */
+   itself: €300–500 in total, but about €300 for food and €150–350 for a dormitory alone), Quebec (its own amounts).
+   Kazakhstan has no living costs: no official student amount was found, and the legal subsistence minimum would understate them. */
 const g = (ru, kz, en) => ({ru, kz, en});
 export const READ = '2026-11-30';
 
@@ -37,6 +38,15 @@ const FR = {min:2902, max:2902, cur:'EUR', src:'https://www.campusfrance.org/en/
 export const TUITION = {de:DE, fr:FR};
 /* null = the country rule does not apply: Bavarian universities set their own fees; PSL and Sciences Po have other rules. */
 export const TUITION_UNI = {
+  /* Kazakhstan: paid study of a citizen, per year */
+  'Astana IT University':{min:2500000, max:2500000, cur:'KZT', src:'https://astanait.edu.kz/ru/bachelor', what:g('бакалавриат, 2026/27','бакалавриат, 2026/27','bachelor’s, 2026/27')},
+  'Kazakh-German University':{min:2500000, max:2500000, cur:'KZT', src:'https://dku.kz/ru/stoimost-obucheniya-i-stipendii', what:g('базовая плата, фиксируется на весь срок; внутренние стипендии 15–50%','базалық ақы, бүкіл мерзімге бекітіледі; ішкі стипендиялар 15–50%','base fee, fixed for the whole programme; internal grants of 15–50%')},
+  'Turan University':{min:1265000, max:1814700, cur:'KZT', src:'https://turan.edu.kz/en/tuition-fee', what:g('очно, 4 года, 2026/27; английское отделение дороже','күндізгі, 4 жыл, 2026/27; ағылшын бөлімі қымбатырақ','full-time, 4 years, 2026/27; the English branch costs more')},
+  'Nazarbayev University':{min:7290000, max:7290000, cur:'KZT', src:'https://nu.edu.kz/admissions/fees-and-funding/', what:g('$15 000 по внутреннему курсу NU (486 ₸); медицина дороже','NU ішкі бағамы бойынша $15 000 (486 ₸); медицина қымбатырақ','$15,000 at NU’s internal rate (486 ₸); medicine costs more')},
+  'International IT University':{min:1128000, max:1479000, cur:'KZT', src:'https://iitu.edu.kz/ru/articles/ac/bachelors-prices/', what:g('очно, 4 года, первый курс; год на странице не указан','күндізгі, 4 жыл, бірінші курс; бетте жылы көрсетілмеген','full-time, 4 years, year one; the page does not state the year')},
+  'Shakarim University':{min:630000, max:840000, cur:'KZT', src:'https://shakarim.university/ru/page/preiskurant', what:g('граждане РК, 2026/27','ҚР азаматтары, 2026/27','citizens of Kazakhstan, 2026/27')},
+  'Kozybayev University':{min:671550, max:1700000, cur:'KZT', src:'https://ku.edu.kz/ru/page/view?id=1588', what:g('очно, 2026/27; совместные программы — 2,5–5 млн ₸','күндізгі, 2026/27; бірлескен бағдарламалар — 2,5–5 млн ₸','full-time, 2026/27; joint programmes cost 2.5–5M ₸')},
+  'Karaganda Medical University':{min:820000, max:1840000, cur:'KZT', src:'https://qmu.edu.kz/ru/postupayushchim/vysshee-obrazovanie/', what:g('по программам; год на странице не указан','бағдарламалар бойынша; бетте жылы көрсетілмеген','by programme; the page does not state the year')},
   'Heidelberg University':BW, 'Karlsruhe Institute of Technology':BW, 'University of Freiburg':BW, 'University of Mannheim':BW, 'University of Stuttgart':BW,
   'TU München':null, 'LMU München':null, 'Sciences Po':null, 'PSL University':null
 };

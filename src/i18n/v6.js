@@ -4,7 +4,7 @@ const num = (n, loc) => Number(n).toLocaleString(loc);
 export const V6 = {
   ru:{
     'cost.tuition':'Учёба', 'cost.living':'Жизнь', 'cost.total':'Всего в год', 'cost.none':'не нашли, проверь на сайте', 'cost.noneAll':'Стоимость не нашли, проверь на сайте вуза',
-    'cost.free':'обычно бесплатно, есть семестровый взнос', 'cost.ok':'по карману', 'cost.edge':'на грани бюджета', 'cost.no':'дороже бюджета', 'cost.unknown':'стоимость неизвестна', 'cost.filter':'Только по карману',
+    'cost.free':'обычно бесплатно, есть семестровый взнос', 'cost.ok':'по карману', 'cost.edge':'на грани бюджета', 'cost.tuition.tag':'учёба по карману, жизнь не считали', 'cost.no':'дороже бюджета', 'cost.unknown':'стоимость неизвестна', 'cost.filter':'Только по карману',
     'cost.filterNote':n => `Скрыты вузы дороже бюджета и ${n}, у которых стоимость не нашли.`, 'cost.empty':'Здесь нет вузов, которые точно по карману.',
     'cost.note':d => `Стоимость в год, без стипендий и дороги. Жизнь — официальная оценка или требование для визы. Тенге — по курсу Нацбанка на ${d}.`, 'cost.rate':'курс', 'cost.src':'Откуда цифры',
     'cmp.h':'Сравнение', 'cmp.close':'Закрыть', 'cmp.pick':'Сравнить', 'cmp.open':n => `Сравнить выбранные (${n})`, 'cmp.hint':'Отметь 2–3 вуза, чтобы сравнить их рядом.', 'cmp.none':'не подтверждено',
@@ -29,7 +29,7 @@ export const V6 = {
   },
   kz:{
     'cost.tuition':'Оқу', 'cost.living':'Тұрмыс', 'cost.total':'Жылына барлығы', 'cost.none':'таппадық, сайттан тексер', 'cost.noneAll':'Құнын таппадық, ЖОО сайтынан тексер',
-    'cost.free':'әдетте тегін, семестрлік жарна бар', 'cost.ok':'қалтаға сай', 'cost.edge':'бюджет шегінде', 'cost.no':'бюджеттен қымбат', 'cost.unknown':'құны белгісіз', 'cost.filter':'Тек қалтаға сай',
+    'cost.free':'әдетте тегін, семестрлік жарна бар', 'cost.ok':'қалтаға сай', 'cost.edge':'бюджет шегінде', 'cost.tuition.tag':'оқу қалтаға сай, тұрмыс есептелмеген', 'cost.no':'бюджеттен қымбат', 'cost.unknown':'құны белгісіз', 'cost.filter':'Тек қалтаға сай',
     'cost.filterNote':n => `Бюджеттен қымбат және құны табылмаған ${n} ЖОО жасырылды.`, 'cost.empty':'Мұнда қалтаға анық сай ЖОО жоқ.',
     'cost.note':d => `Жылдық құны, стипендия мен жолсыз. Тұрмыс — ресми баға немесе виза талабы. Теңге — Ұлттық банктің ${d} бағамы бойынша.`, 'cost.rate':'бағам', 'cost.src':'Сандар қайдан',
     'cmp.h':'Салыстыру', 'cmp.close':'Жабу', 'cmp.pick':'Салыстыру', 'cmp.open':n => `Таңдалғандарды салыстыру (${n})`, 'cmp.hint':'Қатар салыстыру үшін 2–3 ЖОО белгіле.', 'cmp.none':'расталмаған',
@@ -54,7 +54,7 @@ export const V6 = {
   },
   en:{
     'cost.tuition':'Tuition', 'cost.living':'Living', 'cost.total':'Total a year', 'cost.none':'not found, check the site', 'cost.noneAll':'Cost not found, check the university site',
-    'cost.free':'usually free, plus a semester contribution', 'cost.ok':'within budget', 'cost.edge':'borderline', 'cost.no':'over budget', 'cost.unknown':'cost unknown', 'cost.filter':'Only within budget',
+    'cost.free':'usually free, plus a semester contribution', 'cost.ok':'within budget', 'cost.edge':'borderline', 'cost.tuition.tag':'tuition fits, living not counted', 'cost.no':'over budget', 'cost.unknown':'cost unknown', 'cost.filter':'Only within budget',
     'cost.filterNote':n => `Hidden: universities over budget and ${n} whose cost we did not find.`, 'cost.empty':'No universities here that are surely within budget.',
     'cost.note':d => `Yearly cost without scholarships and travel. Living is an official estimate or a visa requirement. Tenge at the National Bank rate of ${d}.`, 'cost.rate':'rate', 'cost.src':'Where the numbers come from',
     'cmp.h':'Comparison', 'cmp.close':'Close', 'cmp.pick':'Compare', 'cmp.open':n => `Compare selected (${n})`, 'cmp.hint':'Tick 2–3 universities to compare them side by side.', 'cmp.none':'not confirmed',

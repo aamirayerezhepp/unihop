@@ -24,12 +24,13 @@ export default function Compare({ apps, onClose }){
     const tag = p ? affordable(c, p) : null;
     return {a, c, tag, req, gr, country:u ? L(UNI_COUNTRY[u.c]) : cat ? L(UNI_COUNTRY[cat.c]) : pr ? L(UNI_COUNTRY[pr.country]) : '', langs:pr ? pr.lang.map(x => L(LANGS[x])) : []};
   });
+  const amount = x => x ? <>{fmtPart(x, lang)}{x.what && <span className="small muted cmp-why">{L(x.what)}</span>}</> : <span className="muted">{t('cost.none')}</span>;
   const none = <span className="muted">{t('cmp.none')}</span>;
   const rows = [
     ['cmp.country', x => x.country || none],
-    ['cost.tuition', x => x.c.tuition && x.c.tuition.max === 0 ? t('cost.free') : fmtPart(x.c.tuition, lang) || <span className="muted">{t('cost.none')}</span>],
-    ['cost.living', x => fmtPart(x.c.living, lang) || <span className="muted">{t('cost.none')}</span>],
-    ['cost.total', x => <>{x.c.kzt ? <b>≈ {fmtKzt(x.c.kzt, lang)}</b> : none}{x.tag && x.tag !== 'unknown' && <span className={'afford ' + x.tag}>{t('cost.' + x.tag)}</span>}</>],
+    ['cost.tuition', x => x.c.tuition && x.c.tuition.max === 0 ? t('cost.free') : amount(x.c.tuition)],
+    ['cost.living', x => amount(x.c.living)],
+    ['cost.total', x => <>{x.c.kzt ? <b>≈ {fmtKzt(x.c.kzt, lang)}</b> : none}{x.tag && x.tag !== 'unknown' && <span className={'afford ' + x.tag}>{t(x.tag === 'tuition' ? 'cost.tuition.tag' : 'cost.' + x.tag)}</span>}</>],
     ['cmp.req', x => x.req.length ? x.req.join('; ') : none],
     ['cmp.deadline', x => x.a.deadline ? (x.a.approx ? '≈ ' : '') + fmtDate(x.a.deadline, lang) : none],
     ['cmp.grants', x => x.gr.length ? x.gr.join('; ') : none],
