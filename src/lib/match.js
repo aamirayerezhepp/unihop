@@ -253,17 +253,12 @@ export function suggestions(p){
 export function unverified(p){
   const regs = p.regions || [];
   return UNIS.filter(u => (!regs.length || regs.includes('unsure') || regs.includes(u.r)) && fieldFits(u.f, p.field))
-    .filter(u => !isVerifiedUni(u.n) || (u.r === 'kz' && !verifiedInField(u.n, p.field)));
+    .filter(u => !verifiedInField(u.n, p.field));
 }
 
-/* A catalogue university that already has a verified programme is shown only once — as the verified programme. */
-const VERIFIED_UNIS = PROGRAMS.map(pr => pr.uni.toLowerCase());
-const isVerifiedUni = name => {
-  const n = name.toLowerCase();
-  return VERIFIED_UNIS.some(v => v.includes(n) || n.includes(v.split(' (')[0]));
-};
 
-/* For Kazakhstan a university leaves the estimate only when its verified programme is in the student's own field. */
+/* A catalogue university is shown only once — as its verified programme — but only when that programme is in the
+   student's field: a university with a verified business programme still appears in the estimate for medicine. */
 const verifiedInField = (name, f) => {
   const n = name.toLowerCase();
   return PROGRAMS.some(pr => { const v = pr.uni.toLowerCase(); return (v.includes(n) || n.includes(v.split(' (')[0])) && inField(pr, f); });

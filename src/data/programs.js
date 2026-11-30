@@ -13,7 +13,7 @@
    funding: [{id, name, tuition:true|false, living:'full'|'partial'|'support'|false|null, text, countries, separate, competitive, deadline, src}]
    deadlines: [{key, label, date, end, confirmed, note, src}] — `date` is the last day; `end` marks rounds. */
 
-import { PROGRAMS_2027 } from './programs2027.js';   // 30 more programmes checked on 29 November 2026
+import { PROGRAMS_2027 } from './programs2027.js';   // only programmes whose official pages were actually read
 const g = (ru, kz, en) => ({ru, kz, en});
 export const CHECKED = '2026-11-08';
 

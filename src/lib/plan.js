@@ -54,7 +54,8 @@ export function buildPlan(state){
   }
 
   /* the student's own list entries (catalogue universities, scholarships) that have a deadline */
-  for (const a of state.apps.filter(a => !a.programId && a.deadline && a.status === 'prep')) {
+  /* also entries whose programme is no longer in the verified list: their saved date must not disappear from the plan */
+  for (const a of state.apps.filter(a => !(a.programId && programById(a.programId)) && a.deadline && a.status === 'prep')) {
     out.push({id:`a-${a.id}`, kind:'official', own:true, title:a.name, date:a.deadline, approx:!!a.approx, src:a.url || null,
       detail:a.approx ? g('Срок по прошлым годам — сверь на официальном сайте.','Мерзім өткен жылдар бойынша — ресми сайттан тексер.','Based on past years — check the official website.') : null});
   }
