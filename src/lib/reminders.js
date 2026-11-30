@@ -29,8 +29,8 @@ const L = (v, lang) => pick(lang, v);
 
 /* What today's letter contains, or null when there is nothing to send.
    sent: marks already used ("<deadline id>:<stage>", "weekly:<monday>"). weeklyDue: today is a summary day. */
-export function composeReminder(state, {todayIso, sent = {}, weeklyDue = false}){
-  const set = mailSettings(state);
+export function composeReminder(state, {todayIso, sent = {}, weeklyDue = false, mode = null}){
+  const set = mode ? {mode, enabled:mode === 'all' || mode === 'urgent'} : mailSettings(state);   // Telegram has its own mode
   if (!set.enabled || !state.profile) return null;
   const urgent = alerts(state)
     .filter(a => a.kind === 'deadline' && URGENT_STAGES.includes(a.stage) && !sent[`${a.key}:${a.stage}`])
@@ -55,11 +55,10 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;', '<':'&l
 /* "KAIST: Основной набор (осень 2027)" -> "KAIST" for the subject line */
 const shortName = title => String(title).split(': ')[0];
 
-/* Subject, HTML and plain text in the student's language. parent: a copy for the parent (other greeting and footer). */
-export function renderReminder(state, c, {siteUrl, imgUrl, unsubUrl, email, parent = false}){
+/* The points of a reminder, for the email and for Telegram. */
+export function reminderParts(state, c){
   const lang = ['ru', 'kz', 'en'].includes(state.lang) ? state.lang : 'ru';
   const t = (k, ...a) => translate(lang, k, ...a);
-  const name = (state.name || '').trim().slice(0, 40);
   const when = d => d === 0 ? t('em.today') : t('em.in', daysWord(d, lang));
   const dateOf = (iso, approx) => `${approx ? '≈ ' : ''}${fmtDate(iso, lang)}`;
   let hasApprox = false;
@@ -82,6 +81,14 @@ export function renderReminder(state, c, {siteUrl, imgUrl, unsubUrl, email, pare
     c.weekly.steps.forEach(s => items.push(`${t('em.weekStep')}: ${L(s.title, lang)}`));
     sections.push({h:t('em.weekH'), items:items.slice(0, room)});
   }
+  return {lang, sections, hasApprox};
+}
+
+/* Subject, HTML and plain text in the student's language. parent: a copy for the parent (other greeting and footer). */
+export function renderReminder(state, c, {siteUrl, imgUrl, unsubUrl, email, parent = false}){
+  const { lang, sections, hasApprox } = reminderParts(state, c);
+  const t = (k, ...a) => translate(lang, k, ...a);
+  const name = (state.name || '').trim().slice(0, 40);
 
   let subject;
   if (c.urgent.length) {

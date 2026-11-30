@@ -144,18 +144,20 @@ echo "   2) только почта (GMAIL_USER)"
 echo "   3) только пароль (GMAIL_APP_PASSWORD)"
 echo "   4) только Firebase (FIREBASE_SERVICE_ACCOUNT)"
 echo "   5) новый UNSUBSCRIBE_SECRET (старые ссылки «Отписаться» перестанут работать)"
+echo "   6) только Telegram-бот (TELEGRAM_BOT_TOKEN)"
 while :; do
-  read -r -p "Выбери 1–5 [1]: " choice
+  read -r -p "Выбери 1–6 [1]: " choice
   choice=$(trim "${choice:-1}")
-  case $choice in 1|2|3|4|5) break ;; *) echo "Введи цифру от 1 до 5." ;; esac
+  case $choice in 1|2|3|4|5|6) break ;; *) echo "Введи цифру от 1 до 6." ;; esac
 done
-do_user=0; do_pass=0; do_sa=0; do_unsub=0
+do_user=0; do_pass=0; do_sa=0; do_unsub=0; do_tg=0
 case $choice in
   1) do_user=1; do_pass=1; do_sa=1; do_unsub=1 ;;
   2) do_user=1 ;;
   3) do_pass=1 ;;
   4) do_sa=1 ;;
   5) do_unsub=1 ;;
+  6) do_tg=1 ;;
 esac
 
 # ---------- GMAIL_USER ----------
@@ -281,6 +283,23 @@ if (( do_unsub )); then
     fi
     unset unsub_secret
   fi
+fi
+
+# ---------- TELEGRAM_BOT_TOKEN ----------
+
+if (( do_tg )); then
+  echo
+  echo "— TELEGRAM_BOT_TOKEN: токен бота от @BotFather в Telegram"
+  echo "   То же значение нужно на Render: сервис Қояна → Environment → TELEGRAM_BOT_TOKEN."
+  while :; do
+    read -r -s -p "   Вставь токен (ввод не виден; пусто — пропустить): " tg_token
+    echo
+    tg_token=$(trim "$tg_token")
+    if [[ -z $tg_token ]]; then echo "   Пропускаю TELEGRAM_BOT_TOKEN."; break; fi
+    if [[ $tg_token =~ ^[0-9]{6,12}:[A-Za-z0-9_-]{30,50}$ ]]; then put_secret TELEGRAM_BOT_TOKEN tg_token; break; fi
+    echo "   Это не похоже на токен бота (цифры, двоеточие и длинная строка). Попробуй ещё раз."
+  done
+  unset tg_token
 fi
 
 # ---------- итог ----------

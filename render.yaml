@@ -28,6 +28,11 @@ services:
         value: https://unihop-88ba6.web.app,https://unihop-88ba6.firebaseapp.com
       - key: KOYAN_HASH_SALT
         generateValue: true
+      # Telegram reminders (README): off without the token; TELEGRAM_TEST_EMAILS may connect until TELEGRAM_OPEN=1.
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
+      - key: TELEGRAM_TEST_EMAILS
+        sync: false
       # The same value as the GitHub secret UNSUBSCRIBE_SECRET: it signs the unsubscribe links in reminder emails.
       - key: UNSUBSCRIBE_SECRET
         sync: false

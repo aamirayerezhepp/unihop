@@ -310,13 +310,15 @@ export function AppStateProvider({ children }){
 
   const mode = account.status === 'signedIn' ? 'google' : cloudOn ? 'cloud' : hasData(state) && localOK ? 'local' : 'none';
 
+  const idToken = useCallback(() => gcloud.current ? gcloud.current.idToken() : Promise.reject(new Error('signed-out')), []);
+
   const value = useMemo(() => ({
     state, update, mode, lang, t, L, setLang,
     toggleTask, cycleDoc, addApp, resetAll,
     test, setTest, startTest, finishTest,
     chat, chats, chatAvail, sendChat, stopChat, chatDraft, setChatDraft, askKoyan,
-    account, signInGoogle, signOutGoogle, prepareGoogle
-  }), [state, update, mode, lang, t, L, setLang, toggleTask, cycleDoc, addApp, resetAll, test, startTest, finishTest, chat, chats, chatAvail, sendChat, stopChat, chatDraft, askKoyan, account, signInGoogle, signOutGoogle, prepareGoogle]);
+    account, signInGoogle, signOutGoogle, prepareGoogle, idToken
+  }), [state, update, mode, lang, t, L, setLang, toggleTask, cycleDoc, addApp, resetAll, test, startTest, finishTest, chat, chats, chatAvail, sendChat, stopChat, chatDraft, askKoyan, account, signInGoogle, signOutGoogle, prepareGoogle, idToken]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
