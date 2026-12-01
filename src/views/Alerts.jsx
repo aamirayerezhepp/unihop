@@ -3,7 +3,6 @@ import { Cabinet, PageHead } from '../components/Shell.jsx';
 import { alerts } from '../lib/logic.js';
 import { daysWord, fmtDate } from '../lib/dates.js';
 import MailSettings from '../components/MailSettings.jsx';
-import TelegramSettings from '../components/TelegramSettings.jsx';
 
 const STAGES = ['d30', 'd14', 'd7', 'd3', 'd1', 'day', 'after'];
 
@@ -36,7 +35,6 @@ export default function Alerts(){
       </section>
 
       <MailSettings />
-      <TelegramSettings />
 
       <section className="card">
         <div className="card-h"><h2>{t('alerts.ladderH')}</h2><span className="small muted">{t('alerts.ladderSub')}</span></div>

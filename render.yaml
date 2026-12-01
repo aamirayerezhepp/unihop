@@ -28,11 +28,6 @@ services:
         value: https://unihop-88ba6.web.app,https://unihop-88ba6.firebaseapp.com
       - key: KOYAN_HASH_SALT
         generateValue: true
-      # Telegram reminders (README): off without the token; TELEGRAM_TEST_EMAILS may connect until TELEGRAM_OPEN=1.
-      - key: TELEGRAM_BOT_TOKEN
-        sync: false
-      - key: TELEGRAM_TEST_EMAILS
-        sync: false
       # Link for parents (README): needs the Firebase key; only these addresses may create a link until FAMILY_OPEN=1.
       - key: FAMILY_TEST_EMAILS
         sync: false

@@ -5,7 +5,6 @@ import { build, table, hints } from './export-kz.mjs';
 import { textsOf, KZ } from './lib/kzTexts.mjs';
 import { STRINGS } from '../src/i18n/strings.js';
 import { CRISIS_TEXT } from '../server/src/crisis.js';
-import { BOT } from '../server/src/telegramTexts.js';
 import { COUNTRY_PAGES, T } from './lib/seoText.mjs';
 
 let passed = 0, failed = 0;
@@ -45,7 +44,7 @@ for (const m of ['docs', 'grants', 'news', 'programs', 'questions', 'questionTex
   const mod = await import(`../src/data/${m}.js`);
   for (const [k, v] of Object.entries(mod)) walk(v, `${m}.${k}`, false);
 }
-walk({kz:STRINGS.kz}, 'STRINGS', false); walk(CRISIS_TEXT, 'CRISIS', false); walk(BOT, 'BOT', false); walk(T, 'T', false); walk(COUNTRY_PAGES, 'COUNTRY', false);
+walk({kz:STRINGS.kz}, 'STRINGS', false); walk(CRISIS_TEXT, 'CRISIS', false); walk(T, 'T', false); walk(COUNTRY_PAGES, 'COUNTRY', false);
 const real = missing;
 real.slice(0, 20).forEach(x => console.log('  missing', x.join(' | ')));
 ok(seen.size > 1000 && real.length === 0, `every shown text is in the table (${seen.size} checked)`);

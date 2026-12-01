@@ -4,7 +4,6 @@ import { V3 } from './v3.js';
 import { V4 } from './v4.js';
 import { V5 } from './v5.js';
 import { V6 } from './v6.js';
-import { V7 } from './v7.js';
 import { V8 } from './v8.js';
 /* Interface text in Russian (ru) and Kazakh (kz). A value is a string or a function of its arguments.
    A key missing in kz falls back to ru. Content data (test, plan, grants, documents) carries its own {ru, kz}. */
@@ -105,7 +104,6 @@ export const STRINGS = {
     'alerts.docs':n => `Не хватает документов: ${n}`, 'alerts.docsSub':'Скоро дедлайн — загляни в «Документы».',
     'alerts.checkin':'Неделя прошла — как ты?', 'alerts.checkinSub':'Короткий опрос в разделе «Поддержка».',
     'alerts.ladderH':'Как работают напоминания', 'alerts.ladderSub':'Чем ближе дедлайн, тем чаще.',
-    'alerts.channels':'Напоминания видны здесь и на главной. Telegram и email появятся позже.',
     'stage.d30':'−30 дней', 'stage.d14':'−14 дней', 'stage.d7':'−7 дней', 'stage.d3':'−3 дня', 'stage.d1':'−1 день', 'stage.day':'День X', 'stage.after':'После',
     'stage.d30T':'Пора собирать документы', 'stage.d14T':'Проверь эссе и статус рекомендаций', 'stage.d7T':'Не хватает документов? Самое время доделать',
     'stage.d3T':'Финальная проверка анкеты по чек-листу', 'stage.d1T':'Завтра закрытие — проверь часовой пояс', 'stage.dayT':'Сегодня последний день. Подал(а)? Отметь в списке',
@@ -236,7 +234,6 @@ export const STRINGS = {
     'alerts.docs':n => `Жетіспейтін құжаттар: ${n}`, 'alerts.docsSub':'Дедлайн жақын — «Құжаттар» бөліміне қара.',
     'alerts.checkin':'Бір апта өтті — қалайсың?', 'alerts.checkinSub':'«Қолдау» бөлімінде қысқа сауалнама.',
     'alerts.ladderH':'Еске салулар қалай жұмыс істейді', 'alerts.ladderSub':'Дедлайн жақындаған сайын жиірек.',
-    'alerts.channels':'Еске салулар осында және басты бетте көрінеді. Telegram мен email кейінірек қосылады.',
     'stage.d30':'−30 күн', 'stage.d14':'−14 күн', 'stage.d7':'−7 күн', 'stage.d3':'−3 күн', 'stage.d1':'−1 күн', 'stage.day':'X күні', 'stage.after':'Кейін',
     'stage.d30T':'Құжаттарды жинайтын уақыт', 'stage.d14T':'Эссе мен ұсыным хаттардың күйін тексер', 'stage.d7T':'Құжат жетіспей ме? Аяқтайтын кез келді',
     'stage.d3T':'Анкетаны чек-лист бойынша соңғы рет тексер', 'stage.d1T':'Ертең жабылады — уақыт белдеуін тексер', 'stage.dayT':'Бүгін соңғы күн. Жібердің бе? Тізімде белгіле',
@@ -285,7 +282,7 @@ export const STRINGS = {
 };
 
 STRINGS.en = EN;
-for (const l of ['ru', 'kz', 'en']) Object.assign(STRINGS[l], V2[l], V3[l], V4[l], V5[l], V6[l], V7[l], V8[l]);
+for (const l of ['ru', 'kz', 'en']) Object.assign(STRINGS[l], V2[l], V3[l], V4[l], V5[l], V6[l], V8[l]);
 
 export function translate(lang, key, ...args){
   const v = (STRINGS[lang] && STRINGS[lang][key]) ?? STRINGS.ru[key];

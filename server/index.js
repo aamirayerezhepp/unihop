@@ -8,7 +8,6 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { createKoyan, DEFAULTS } from './src/core.js';
 import { firestoreStore, memoryStore } from './store.js';
 import { createUnsubscribe, firestoreUnsubscribe } from './unsubscribe.js';
-import { createTelegram, firestoreTelegram, setupBot } from './telegram.js';
 import { createFamily, firestoreFamily } from './family.js';
 
 const env = process.env;
@@ -37,7 +36,7 @@ const cfg = {
 
 /* Firebase: verify Google sign-in (needs only the project id) and, with a service account, count limits in Firestore. */
 const projectId = env.FIREBASE_PROJECT_ID || 'unihop-88ba6';
-let verifyGoogle = async () => { throw new Error('auth unavailable'); }, store = memoryStore(), unsubDb = null, tgDb = null, famDb = null;
+let verifyGoogle = async () => { throw new Error('auth unavailable'); }, store = memoryStore(), unsubDb = null, famDb = null;
 /* The key comes from the FIREBASE_SERVICE_ACCOUNT variable or from a Render Secret File with the same name.
    keyStatus goes to /health (no secrets in it): none | bad-json | not-service-account | wrong-project | ok | error. */
 let keyStatus = 'none';
@@ -65,7 +64,6 @@ try {
     const { getFirestore, FieldValue } = await import('firebase-admin/firestore');
     store = firestoreStore(getFirestore(), FieldValue);
     unsubDb = firestoreUnsubscribe(getFirestore());
-    tgDb = firestoreTelegram(getFirestore(), FieldValue);
     famDb = firestoreFamily(getFirestore());
   }
 } catch (e) {
@@ -86,20 +84,6 @@ const log = e => console.log(JSON.stringify(e));   // counters and codes only â€
 const handle = createKoyan(cfg, {kb, store, verifyToken, log});
 const unsubscribe = createUnsubscribe({secret:env.UNSUBSCRIBE_SECRET || '', db:unsubDb, log});
 
-/* Telegram reminders: off until TELEGRAM_BOT_TOKEN and the Firebase key are set. tgStatus goes to /health:
-   off | no-firebase | error | test (only TELEGRAM_TEST_EMAILS) | open. */
-const tgToken = (env.TELEGRAM_BOT_TOKEN || '').trim(), tgOpen = env.TELEGRAM_OPEN === '1';
-let tgStatus = tgToken ? (tgDb ? 'error' : 'no-firebase') : 'off', telegram = null;
-const startTelegram = async () => {
-  try {
-    const bot = await setupBot(tgToken, env.SERVER_URL || env.RENDER_EXTERNAL_URL || 'https://unihop.onrender.com');
-    telegram = createTelegram({bot, db:tgDb, verifyToken, origins:cfg.origins, open:tgOpen, log,
-      testEmails:(env.TELEGRAM_TEST_EMAILS || '').toLowerCase().split(/[\s,;]+/).filter(Boolean)});
-    tgStatus = tgOpen ? 'open' : 'test';
-  } catch (e) { console.error('telegram setup failed:', e.message); }   // setupBot messages never contain the token
-};
-const tgReady = tgToken && tgDb && !LOCAL ? startTelegram() : Promise.resolve();
-
 /* The parent link: off without the Firebase key. famStatus goes to /health: no-firebase | no-code | test (only test addresses may
    create a link) | open (FAMILY_OPEN=1). A link that was created keeps working in both modes. */
 const emails = s => (s || '').toLowerCase().split(/[\s,;]+/).filter(Boolean);
@@ -116,15 +100,14 @@ const server = http.createServer((req, res) => {
   if (req.method === 'GET' && path === '/health') {
     res.setHeader('Content-Type', 'application/json');
     return res.end(JSON.stringify({ok:true, configured:!!(cfg.enabled && cfg.apiKey), model:cfg.model, limits:store.kind, data:kb.built,
-      unsubscribe:!!(env.UNSUBSCRIBE_SECRET && unsubDb), firebaseKey:keyStatus, unsubscribeSecret:!!env.UNSUBSCRIBE_SECRET, telegram:tgStatus, family:famStatus}));
+      unsubscribe:!!(env.UNSUBSCRIBE_SECRET && unsubDb), firebaseKey:keyStatus, unsubscribeSecret:!!env.UNSUBSCRIBE_SECRET, family:famStatus}));
   }
   if (path === '/unsubscribe' && (req.method === 'GET' || req.method === 'POST')) {
     req.resume();   // the one-click POST body ("List-Unsubscribe=One-Click") is not needed
     return unsubscribe(req, res, new URL(req.url, 'http://localhost'));
   }
-  const isTelegram = path === '/telegram/api' || path === '/telegram/webhook';
   const isFamily = path === '/family/api' || path === '/family/view';
-  if (path !== '/' && !isTelegram && !isFamily) { res.statusCode = 404; return res.end(); }
+  if (path !== '/' && !isFamily) { res.statusCode = 404; return res.end(); }
   let size = 0, data = '';
   req.on('data', c => {
     size += c.length;
@@ -134,13 +117,6 @@ const server = http.createServer((req, res) => {
   req.on('end', async () => {
     if (res.writableEnded) return;
     try { req.body = data ? JSON.parse(data) : {}; } catch (e) { req.body = {}; }
-    if (isTelegram) {
-      try {
-        await tgReady;   // a webhook may be what woke the server
-        const tg = telegram || createTelegram({bot:null, db:null, verifyToken, origins:cfg.origins});
-        return await (path === '/telegram/api' ? tg.api : tg.webhook)(req, res);
-      } catch (e) { log({event:'telegram', code:'crash', err:e.code || e.name}); if (!res.headersSent) { res.statusCode = 500; res.end(); } return; }
-    }
     if (isFamily) {
       req.ip = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || req.socket.remoteAddress;
       try { return await (path === '/family/api' ? family.api : family.view)(req, res); }

@@ -98,7 +98,6 @@ export const EN = {
   'alerts.docs':n => `Missing documents: ${n}`, 'alerts.docsSub':'A deadline is close — check "Documents".',
   'alerts.checkin':'A week has passed — how are you?', 'alerts.checkinSub':'A short check-in in "Support".',
   'alerts.ladderH':'How reminders work', 'alerts.ladderSub':'The closer the deadline, the more often.',
-  'alerts.channels':'Reminders appear here and on the home page. Telegram and email are coming later.',
   'stage.d30':'−30 days', 'stage.d14':'−14 days', 'stage.d7':'−7 days', 'stage.d3':'−3 days', 'stage.d1':'−1 day', 'stage.day':'Day X', 'stage.after':'After',
   'stage.d30T':'Time to gather documents', 'stage.d14T':'Check your essay and recommendation status', 'stage.d7T':'Missing documents? Time to finish them',
   'stage.d3T':'Final check of the application against the checklist', 'stage.d1T':'Closes tomorrow — check the time zone', 'stage.dayT':'Today is the last day. Submitted? Mark it in your list',
