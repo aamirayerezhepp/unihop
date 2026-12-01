@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { useApp } from '../state/AppState.jsx';
 import { go } from '../hooks/useHashRoute.js';
 import { Public, NeedProfile } from '../components/Shell.jsx';
@@ -19,6 +19,9 @@ import { UNT_SOURCE } from '../data/unt.js';
 import { MIN_SOURCE } from '../lib/unt.js';
 import { track, analyticsOn } from '../lib/analytics.js';
 
+/* drawn only when the student asks for it */
+const ShareCard = lazy(() => import('../components/ShareCard.jsx'));
+
 const BASKETS = ['dream', 'real', 'safe'];
 
 /* Matching result: (a) verified programmes with admission and funding verdicts; (b) a preliminary estimate over the
@@ -26,6 +29,7 @@ const BASKETS = ['dream', 'real', 'safe'];
 export default function Result(){
   const { state, startTest, addApp, update, askKoyan, t, L, lang } = useApp();
   const [applied, setApplied] = useState(false);
+  const [card, setCard] = useState(false);
   const p = state.profile;
   /* test_finish: sent once, when the student arrives here from the test */
   useEffect(() => {
@@ -102,6 +106,14 @@ export default function Result(){
               ))}</ul>
             )}
             {applied && <p className="small bold" role="status">{t('lim.applied')}</p>}
+          </section>
+        )}
+        {pre.total > 0 && (
+          <section className="card">
+            <h2>{t('sc.h')}</h2>
+            <p className="muted">{t('sc.sub')}</p>
+            {card ? <Suspense fallback={null}><ShareCard pre={pre} /></Suspense>
+              : <div className="row"><button type="button" className="btn ghost" onClick={() => setCard(true)}>{t('sc.make')}</button></div>}
           </section>
         )}
         <div className="row"><a className="btn" href="#home">{t('result.cabinet')}</a><a className="btn ghost" href="#koyan">{t('askKoyan')}</a></div>

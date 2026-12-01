@@ -33,6 +33,9 @@ services:
         sync: false
       - key: TELEGRAM_TEST_EMAILS
         sync: false
+      # Link for parents (README): needs the Firebase key; only these addresses may create a link until FAMILY_OPEN=1.
+      - key: FAMILY_TEST_EMAILS
+        sync: false
       # The same value as the GitHub secret UNSUBSCRIBE_SECRET: it signs the unsubscribe links in reminder emails.
       - key: UNSUBSCRIBE_SECRET
         sync: false

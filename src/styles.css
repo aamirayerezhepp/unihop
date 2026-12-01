@@ -451,3 +451,15 @@ details.tech .body{color:var(--muted);margin-top:8px;max-width:62ch;display:flex
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 @media (max-width:420px){.compare th,.compare td{padding:7px 6px;min-width:88px;font-size:13px}.compare tbody th{min-width:72px;overflow-wrap:anywhere}}
 .cmp-why{display:block}
+/* story card, stories, the parent's page */
+.sharebox{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start}
+.sharebox > .stack{flex:1 1 220px}
+.sharepic{width:min(240px,100%);height:auto;border:3px solid var(--ink);border-radius:18px;flex:none}
+.sharepic.wait{aspect-ratio:9/16;background:var(--yellow)}
+.story.example{border-style:dashed}
+.qa{margin:0;display:flex;flex-direction:column;gap:10px}
+.qa dt{font-size:14px;color:var(--muted)}
+.qa dd{margin:0}
+.bullets.qlist{font-size:15px}
+.famview{max-width:860px}
+@media (max-width:460px){h1.sm.fit{font-size:max(17px,5.3vw)}}

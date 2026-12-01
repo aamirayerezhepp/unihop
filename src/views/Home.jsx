@@ -17,7 +17,7 @@ export default function Home(){
 
 /* First visit: design C's landing with the test right in the hero. Kept short on purpose. */
 function Landing(){
-  const { t, L } = useApp();
+  const { t, L, lang } = useApp();
   const hero = (
     <section className="wrap hero">
       <div className="hero-text">
@@ -60,6 +60,14 @@ function Landing(){
             <div className="chat-form"><a className="btn" href="#koyan" style={{flex:1}}>{t('askKoyan')}</a></div>
           </div>
         </div>
+      </section>
+
+      <section className="wrap section">
+        <h2>{t('land.moreH')}</h2>
+        <nav className="row" aria-label={t('land.moreH')}>
+          <a className="btn ghost" href="#stories">{t('land.stories')}</a>
+          {import.meta.env.MODE !== 'artifact' && <a className="btn ghost" href={lang === 'kz' ? '/kk/study' : lang === 'en' ? '/en/study' : '/study'}>{t('land.guides')}</a>}
+        </nav>
       </section>
 
       <footer className="wrap foot">{t('land.foot')}{analyticsOn() && <><br />{t('an.note')}</>}</footer>

@@ -17,6 +17,12 @@ const ALLOWED = {mode:['chat', 'letter', 'care'], value:['up', 'down']};
 export const analyticsOn = () => !!(firebaseConfig.measurementId && firebaseConfig.apiKey)
   && import.meta.env.MODE !== 'artifact' && typeof window !== 'undefined' && !window.claude;
 
+/* The parent's page (#family/<token>) is never counted, and its address (with the token) never reaches the statistics:
+   ga-disable-… is Google's own switch, set before gtag hears about the address change. */
+const isFamily = () => /^#family(\/|$)/.test(location.hash);
+const guard = () => { window['ga-disable-' + firebaseConfig.measurementId] = isFamily(); };
+if (analyticsOn()) { guard(); window.addEventListener('hashchange', guard); }
+
 let send = null, queue = [], started = false;
 
 function start(){
@@ -32,10 +38,10 @@ function start(){
 }
 
 /* Counts a visit (GA4 page view) without blocking anything. Called once at start-up. */
-export function initAnalytics(){ if (analyticsOn()) start(); }
+export function initAnalytics(){ if (analyticsOn() && !isFamily()) start(); }
 
 export function track(name, params = {}){
-  if (!analyticsOn() || !EVENTS[name]) return;
+  if (!analyticsOn() || !EVENTS[name] || isFamily()) return;
   const clean = {};
   for (const k of EVENTS[name]) {
     const v = params[k];

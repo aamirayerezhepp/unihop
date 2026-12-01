@@ -150,8 +150,11 @@ export const GRANTS = [
 export const GRANT_TASK = {tb:'tr', gks:'gks', mext:'mext', csc:'csc', sh:'hu', bol:'bol', eyuf:'eyuf'};
 
 /* The next deadline of a scholarship and whether it is only a guess from past years.
-   sure: the year whose dates are confirmed (later years are approximate again). */
+   sure: the year whose dates are confirmed (later years are approximate again).
+   Dates without `approx` were confirmed for the 2026/27 round; after it the same day of the next year is a guess too. */
+const SURE_UNTIL = '2027-06-30';
 export const grantDue = g => {
   const date = nextOf(g.dates);
-  return {date, approx: !!(date && g.approx && !(g.sure && date.startsWith(g.sure)))};
+  const guess = g.approx ? !(g.sure && date.startsWith(g.sure)) : date > SURE_UNTIL;
+  return {date, approx: !!(date && guess)};
 };

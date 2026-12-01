@@ -5,6 +5,7 @@ import { V4 } from './v4.js';
 import { V5 } from './v5.js';
 import { V6 } from './v6.js';
 import { V7 } from './v7.js';
+import { V8 } from './v8.js';
 /* Interface text in Russian (ru) and Kazakh (kz). A value is a string or a function of its arguments.
    A key missing in kz falls back to ru. Content data (test, plan, grants, documents) carries its own {ru, kz}. */
 export const STRINGS = {
@@ -284,7 +285,7 @@ export const STRINGS = {
 };
 
 STRINGS.en = EN;
-for (const l of ['ru', 'kz', 'en']) Object.assign(STRINGS[l], V2[l], V3[l], V4[l], V5[l], V6[l], V7[l]);
+for (const l of ['ru', 'kz', 'en']) Object.assign(STRINGS[l], V2[l], V3[l], V4[l], V5[l], V6[l], V7[l], V8[l]);
 
 export function translate(lang, key, ...args){
   const v = (STRINGS[lang] && STRINGS[lang][key]) ?? STRINGS.ru[key];

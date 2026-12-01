@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useApp } from '../state/AppState.jsx';
 import { Cabinet, PageHead, NeedProfile } from '../components/Shell.jsx';
 import TaskItem from '../components/TaskItem.jsx';
+import FamilyLink from '../components/FamilyLink.jsx';
 import { buildPlan, isDone, planFocus } from '../lib/plan.js';
 import { monthTitle, stepsWord } from '../lib/dates.js';
 
@@ -72,6 +73,7 @@ export default function Plan(){
         );
       })}
       {!missed.length && !official.length && !prep.length && <p className="empty">{filter === 'left' ? t('plan.allDone') : t('plan.empty')}</p>}
+      <FamilyLink />
     </Cabinet>
   );
 }

@@ -8,7 +8,7 @@
   },
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "vite build && node scripts/build-seo.mjs",
     "preview": "vite preview",
     "artifact": "vite build --mode artifact && node scripts/make-artifact.mjs",
     "start": "node server/index.js",

@@ -9,6 +9,7 @@ import { createKoyan, DEFAULTS } from './src/core.js';
 import { firestoreStore, memoryStore } from './store.js';
 import { createUnsubscribe, firestoreUnsubscribe } from './unsubscribe.js';
 import { createTelegram, firestoreTelegram, setupBot } from './telegram.js';
+import { createFamily, firestoreFamily } from './family.js';
 
 const env = process.env;
 const LOCAL = process.argv.includes('--local');
@@ -36,7 +37,7 @@ const cfg = {
 
 /* Firebase: verify Google sign-in (needs only the project id) and, with a service account, count limits in Firestore. */
 const projectId = env.FIREBASE_PROJECT_ID || 'unihop-88ba6';
-let verifyGoogle = async () => { throw new Error('auth unavailable'); }, store = memoryStore(), unsubDb = null, tgDb = null;
+let verifyGoogle = async () => { throw new Error('auth unavailable'); }, store = memoryStore(), unsubDb = null, tgDb = null, famDb = null;
 /* The key comes from the FIREBASE_SERVICE_ACCOUNT variable or from a Render Secret File with the same name.
    keyStatus goes to /health (no secrets in it): none | bad-json | not-service-account | wrong-project | ok | error. */
 let keyStatus = 'none';
@@ -65,6 +66,7 @@ try {
     store = firestoreStore(getFirestore(), FieldValue);
     unsubDb = firestoreUnsubscribe(getFirestore());
     tgDb = firestoreTelegram(getFirestore(), FieldValue);
+    famDb = firestoreFamily(getFirestore());
   }
 } catch (e) {
   if (keyStatus === 'ok') keyStatus = 'error';
@@ -98,20 +100,31 @@ const startTelegram = async () => {
 };
 const tgReady = tgToken && tgDb && !LOCAL ? startTelegram() : Promise.resolve();
 
+/* The parent link: off without the Firebase key. famStatus goes to /health: no-firebase | no-code | test (only test addresses may
+   create a link) | open (FAMILY_OPEN=1). A link that was created keeps working in both modes. */
+const emails = s => (s || '').toLowerCase().split(/[\s,;]+/).filter(Boolean);
+let familyView = null;
+try { ({ familyView } = await import('../src/lib/familyView.js')); }
+catch (e) { console.warn('parent link is off: ' + (e.code || e.name)); }
+const famOpen = env.FAMILY_OPEN === '1';
+const famStatus = !famDb ? 'no-firebase' : !familyView ? 'no-code' : famOpen ? 'open' : 'test';
+const family = createFamily({db:famDb, verifyToken, project:familyView, origins:cfg.origins, open:famOpen, log, testEmails:emails(env.FAMILY_TEST_EMAILS)});
+
 /* Minimal Express-like wrapper around Node's request/response. */
 const server = http.createServer((req, res) => {
   const path = (req.url || '/').split('?')[0];
   if (req.method === 'GET' && path === '/health') {
     res.setHeader('Content-Type', 'application/json');
     return res.end(JSON.stringify({ok:true, configured:!!(cfg.enabled && cfg.apiKey), model:cfg.model, limits:store.kind, data:kb.built,
-      unsubscribe:!!(env.UNSUBSCRIBE_SECRET && unsubDb), firebaseKey:keyStatus, unsubscribeSecret:!!env.UNSUBSCRIBE_SECRET, telegram:tgStatus}));
+      unsubscribe:!!(env.UNSUBSCRIBE_SECRET && unsubDb), firebaseKey:keyStatus, unsubscribeSecret:!!env.UNSUBSCRIBE_SECRET, telegram:tgStatus, family:famStatus}));
   }
   if (path === '/unsubscribe' && (req.method === 'GET' || req.method === 'POST')) {
     req.resume();   // the one-click POST body ("List-Unsubscribe=One-Click") is not needed
     return unsubscribe(req, res, new URL(req.url, 'http://localhost'));
   }
   const isTelegram = path === '/telegram/api' || path === '/telegram/webhook';
-  if (path !== '/' && !isTelegram) { res.statusCode = 404; return res.end(); }
+  const isFamily = path === '/family/api' || path === '/family/view';
+  if (path !== '/' && !isTelegram && !isFamily) { res.statusCode = 404; return res.end(); }
   let size = 0, data = '';
   req.on('data', c => {
     size += c.length;
@@ -127,6 +140,11 @@ const server = http.createServer((req, res) => {
         const tg = telegram || createTelegram({bot:null, db:null, verifyToken, origins:cfg.origins});
         return await (path === '/telegram/api' ? tg.api : tg.webhook)(req, res);
       } catch (e) { log({event:'telegram', code:'crash', err:e.code || e.name}); if (!res.headersSent) { res.statusCode = 500; res.end(); } return; }
+    }
+    if (isFamily) {
+      req.ip = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || req.socket.remoteAddress;
+      try { return await (path === '/family/api' ? family.api : family.view)(req, res); }
+      catch (e) { log({event:'family', code:'crash', err:e.code || e.name}); if (!res.headersSent) { res.statusCode = 500; res.end(); } return; }
     }
     req.ip = req.socket.remoteAddress;
     const r = {

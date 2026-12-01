@@ -15,11 +15,13 @@ const Chat = lazy(() => import('./views/Chat.jsx'));
 const Letter = lazy(() => import('./views/Letter.jsx'));
 const Alerts = lazy(() => import('./views/Alerts.jsx'));
 const News = lazy(() => import('./views/News.jsx'));
+const Stories = lazy(() => import('./views/Stories.jsx'));
+const Family = lazy(() => import('./views/Family.jsx'));   // #family/<token>: the parent's read-only page
 const Unis = lazy(() => import('./views/Unis.jsx'));   // carries the ~10 000-university world list, so only on demand
 
 /* home = landing before the test, personal account after it. */
 const VIEWS = {home:Home, test:TestView, result:Result, plan:Plan, list:List, docs:Docs, grants:Grants, care:Care, koyan:Chat, letter:Letter, alerts:Alerts,
-  news:News, unis:Unis};
+  news:News, unis:Unis, stories:Stories, family:Family};
 const NAMES = Object.keys(VIEWS);
 
 export default function App(){
