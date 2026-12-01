@@ -14,3 +14,4 @@ dist-artifact
 service-account*.json
 
 scripts/cache/world/
+exports/
