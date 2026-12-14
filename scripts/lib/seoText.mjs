@@ -38,7 +38,7 @@ export const T = {
     grants:'Стипендии', who:'Кому', when:'Когда', covers:'Что покрывает', noGrants:'Стипендий по этой стране в нашей базе пока нет. Посмотри сайт вуза.', site:'Сайт', grantNote:'Условия меняются каждый год: перед подачей сверь на официальном сайте.',
     unis:n => `Вузы в подборе UniHop: ${n}`, unisNote:'Это предварительный список, а не рейтинг. Подходит ли вуз тебе, покажет тест.', more:n => `и ещё ${n}`,
     next:'Что делать дальше', steps:['Пройди тест: он покажет «Мечту», «Реально» и «Надёжно».', 'Сохрани 2–4 варианта: сроки попадут в личный план.', 'Проверь требования на сайте вуза и начни с документов, которые готовятся дольше всего.'],
-    other:'Другие страны', foot:d => `Данные на ${d}. UniHop — бесплатная платформа для школьников. Шансы — оценка, а не обещание.`, langs:'Язык', stories:'Истории поступивших'
+    other:'Другие страны', foot:d => `Данные на ${d}. UniHop — бесплатная платформа для школьников. Шансы — оценка, а не обещание.`, langs:'Язык', stories:'Отзывы и истории'
   },
   kk:{
     html:'kk', og:'kk_KZ', home:'UniHop', hub:'Елдер бойынша оқу', hubTitle:'Елдер бойынша оқу: ЖОО-лар, құны, стипендиялар',
@@ -58,7 +58,7 @@ export const T = {
     grants:'Стипендиялар', who:'Кімге', when:'Қашан', covers:'Нені жабады', noGrants:'Бұл ел бойынша базамызда стипендия әзірге жоқ. ЖОО сайтын қара.', site:'Сайты', grantNote:'Шарттар жыл сайын өзгереді: тапсырар алдында ресми сайттан тексер.',
     unis:n => `UniHop іріктеуіндегі ЖОО-лар: ${n}`, unisNote:'Бұл алдын ала тізім, рейтинг емес. ЖОО саған сай ма — тест көрсетеді.', more:n => `және тағы ${n}`,
     next:'Әрі қарай не істеу керек', steps:['Тест тапсыр: ол «Арман», «Нақты» және «Сенімді» нұсқаларды көрсетеді.', '2–4 нұсқаны сақта: мерзімдері жеке жоспарға түседі.', 'Талаптарды ЖОО сайтынан тексеріп, ең ұзақ дайындалатын құжаттардан баста.'],
-    other:'Басқа елдер', foot:d => `Деректер ${d} күнгі. UniHop — оқушыларға арналған тегін платформа. Мүмкіндік — баға, уәде емес.`, langs:'Тіл', stories:'Түскендердің оқиғалары'
+    other:'Басқа елдер', foot:d => `Деректер ${d} күнгі. UniHop — оқушыларға арналған тегін платформа. Мүмкіндік — баға, уәде емес.`, langs:'Тіл', stories:'Пікірлер мен оқиғалар'
   },
   en:{
     html:'en', og:'en_US', home:'UniHop', hub:'Study by country', hubTitle:'Study by country: universities, costs, scholarships',
@@ -78,6 +78,6 @@ export const T = {
     grants:'Scholarships', who:'For whom', when:'When', covers:'Covers', noGrants:'There are no scholarships for this country in our database yet. See the university website.', site:'Website', grantNote:'Conditions change every year: check the official website before applying.',
     unis:n => `Universities in UniHop: ${n}`, unisNote:'A preliminary list, not a ranking. The test shows whether a university suits you.', more:n => `and ${n} more`,
     next:'What to do next', steps:['Take the test: it shows Reach, Target and Safety options.', 'Save 2–4 options: their dates go to your personal plan.', 'Check the requirements on the university website and start with the documents that take longest.'],
-    other:'Other countries', foot:d => `Data as of ${d}. UniHop is a free platform for school students. Chances are an estimate, not a promise.`, langs:'Language', stories:'Admission stories'
+    other:'Other countries', foot:d => `Data as of ${d}. UniHop is a free platform for school students. Chances are an estimate, not a promise.`, langs:'Language', stories:'Reviews and stories'
   }
 };

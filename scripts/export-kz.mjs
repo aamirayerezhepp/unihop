@@ -139,6 +139,6 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   for (const p of [1, 2, 3]) console.log(`  priority ${p}: ${r.list.filter(x => x.prio === p).length}`);
   const h = {}; r.list.flatMap(x => x.hints).forEach(x => { const k = x.split(':')[0]; h[k] = (h[k] || 0) + 1; });
   console.log('  hints:', h, 'rows with a hint:', r.list.filter(x => x.hints.length).length);
-  const other = r.left.filter(x => KZ.test(x.text) && !/facts\.js|retrieve\.js|ShareCard/.test(x.file) && !/\{\(\{ru:|L\(g\(/.test(x.text));
+  const other = r.left.filter(x => KZ.test(x.text) && !/facts\.js|retrieve\.js|ShareCard|stories\.js/.test(x.file) && !/\{\(\{ru:|L\(g\(/.test(x.text));
   if (other.length) console.log('  NOT IN THE TABLE:', other);
 }

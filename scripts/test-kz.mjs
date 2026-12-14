@@ -52,7 +52,7 @@ ok(Object.keys(STRINGS.ru).every(k => STRINGS.kz[k] !== undefined), 'every inter
 ok(rows.every(x => x.ru && x.where.length && x.sec && [1, 2, 3].includes(x.prio)), 'every row has a source and a place');
 ok(new Set(rows.map(x => x.ru + '\0' + x.kz)).size === rows.length, 'no repeated rows');
 ok(rows.some(x => x.kz === CRISIS_TEXT.kz && x.prio === 1) && rows.filter(x => x.sec === 'Психологическая поддержка').length > 60, 'support texts come first');
-ok(r.left.filter(x => KZ.test(x.text) && !/facts\.js|retrieve\.js|ShareCard/.test(x.file) && !/\{\(\{ru:|L\(g\(/.test(x.text)).length === 0, 'no Kazakh text outside the table');
+ok(r.left.filter(x => KZ.test(x.text) && !/facts\.js|retrieve\.js|ShareCard|stories\.js/.test(x.file) && !/\{\(\{ru:|L\(g\(/.test(x.text)).length === 0, 'no Kazakh text outside the table');
 ok(r.crisis.kz.length >= 6 && r.names > 100, 'crisis phrases and university names');
 
 /* 4. the file opens as a zip and holds what it should */

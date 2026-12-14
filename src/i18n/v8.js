@@ -13,11 +13,11 @@ export const V8 = {
     'fv.h1':'План поступления', 'fv.sub':'Только просмотр. Ссылкой поделился ученик.', 'fv.load':'Загружаем план. Сервер может просыпаться до минуты.', 'fv.gone':'Эта ссылка не работает: её отозвали или срок закончился. Попроси новую.',
     'fv.net':'Не получилось загрузить план. Проверь интернет и попробуй ещё раз.', 'fv.retry':'Попробовать ещё раз', 'fv.next':'Ближайшие сроки', 'fv.missed':'Срок прошёл', 'fv.prep':'Подготовка', 'fv.done':'Сделано',
     'fv.empty':'В плане пока нет шагов.', 'fv.progress':(a, b) => `Сделано ${a} из ${b}`, 'fv.note':'Даты со знаком «≈» — по прошлым годам. Перед подачей сверьте их на сайте вуза.', 'fv.soon':'в ближайшее время', 'fv.more':'Узнать об UniHop',
-    'st.h1':'Истории поступивших', 'st.sub':'Как ученики из Казахстана выбирали вуз и поступали.', 'st.example':'Пример, не реальный человек', 'st.why':'Настоящих историй пока нет. Ниже показано, как они будут выглядеть: все три карточки выдуманы.',
+    'st.h1':'Отзывы и истории', 'st.sub':'Что говорят школьники и студенты из Казахстана. Отзывы опубликованы с их согласия и согласия родителей.',
     'st.tplH':'Расскажи свою', 'st.tpl':'Ответь на эти вопросы в нескольких предложениях:', 'st.copy':'Скопировать вопросы', 'st.copied':'Скопировано', 'st.rulesH':'Как мы публикуем',
     'st.r1':'Только с твоего согласия. Если тебе нет 18, нужно ещё согласие родителя.', 'st.r2':'Без фамилии, фото документов и контактов. Имя можно изменить.', 'st.r3':'Баллы и суммы — по желанию. Историю уберём сразу, как попросишь.',
     'st.send':'Отправить историю', 'st.soon':'Приём историй пока не открыт. Вопросы можно сохранить себе.',
-    'land.moreH':'Посмотри ещё', 'land.stories':'Истории поступивших', 'land.guides':'Учёба по странам'
+    'land.reviewsH':'Что говорят ученики', 'land.reviewsAll':'Все отзывы', 'land.moreH':'Посмотри ещё', 'land.stories':'Отзывы и истории', 'land.guides':'Учёба по странам'
   },
   kz:{
     'sc.h':'Нәтижемен бөлісу', 'sc.sub':'Сторис пен Telegram-ға арналған сурет: ЖОО-лары бар үш себет, аты-жөнсіз және балсыз.',
@@ -32,11 +32,11 @@ export const V8 = {
     'fv.h1':'Түсу жоспары', 'fv.sub':'Тек қарау үшін. Сілтемені оқушы жіберді.', 'fv.load':'Жоспар жүктелуде. Сервердің оянуына бір минутқа дейін уақыт кетуі мүмкін.', 'fv.gone':'Бұл сілтеме жұмыс істемейді: ол қайтарып алынған немесе мерзімі біткен. Жаңасын сұра.',
     'fv.net':'Жоспарды жүктеу мүмкін болмады. Интернетті тексеріп, қайталап көр.', 'fv.retry':'Қайталап көру', 'fv.next':'Жақын мерзімдер', 'fv.missed':'Мерзімі өтті', 'fv.prep':'Дайындық', 'fv.done':'Орындалды',
     'fv.empty':'Жоспарда әзірге қадам жоқ.', 'fv.progress':(a, b) => `Орындалды: ${a} / ${b}`, 'fv.note':'«≈» белгісі бар күндер өткен жылдар бойынша. Тапсырар алдында ЖОО сайтынан тексеріңіз.', 'fv.soon':'жақын арада', 'fv.more':'UniHop туралы білу',
-    'st.h1':'Түскендердің оқиғалары', 'st.sub':'Қазақстандық оқушылар ЖОО-ны қалай таңдап, қалай түсті.', 'st.example':'Мысал, нақты адам емес', 'st.why':'Шынайы оқиғалар әзірге жоқ. Төменде олардың қалай көрінетіні көрсетілген: үш карточка да ойдан шығарылған.',
+    'st.h1':'Пікірлер мен оқиғалар', 'st.sub':'Қазақстандық оқушылар мен студенттер не дейді. Пікірлер олардың және ата-аналарының келісімімен жарияланды.',
     'st.tplH':'Өз оқиғаңды айт', 'st.tpl':'Осы сұрақтарға бірнеше сөйлеммен жауап бер:', 'st.copy':'Сұрақтарды көшіру', 'st.copied':'Көшірілді', 'st.rulesH':'Қалай жариялаймыз',
     'st.r1':'Тек сенің келісіміңмен. 18-ге толмасаң, ата-анаңның да келісімі керек.', 'st.r2':'Тегіңсіз, құжат суретінсіз және байланыс деректерінсіз. Атыңды өзгертуге болады.', 'st.r3':'Балдар мен сомалар — қаласаң ғана. Сұрасаң, оқиғаны бірден алып тастаймыз.',
     'st.send':'Оқиғаны жіберу', 'st.soon':'Оқиғаларды қабылдау әзірге ашылған жоқ. Сұрақтарды өзіңе сақтап қоюға болады.',
-    'land.moreH':'Тағы қара', 'land.stories':'Түскендердің оқиғалары', 'land.guides':'Елдер бойынша оқу'
+    'land.reviewsH':'Оқушылар не дейді', 'land.reviewsAll':'Барлық пікірлер', 'land.moreH':'Тағы қара', 'land.stories':'Пікірлер мен оқиғалар', 'land.guides':'Елдер бойынша оқу'
   },
   en:{
     'sc.h':'Share your result', 'sc.sub':'A picture for stories and Telegram: three baskets of universities, without your name or scores.',
@@ -51,10 +51,10 @@ export const V8 = {
     'fv.h1':'Admission plan', 'fv.sub':'View only. The student shared this link.', 'fv.load':'Loading the plan. The server may need up to a minute to wake up.', 'fv.gone':'This link does not work: it was revoked or has expired. Ask for a new one.',
     'fv.net':'The plan could not be loaded. Check the internet and try again.', 'fv.retry':'Try again', 'fv.next':'Upcoming dates', 'fv.missed':'Date passed', 'fv.prep':'Preparation', 'fv.done':'Done',
     'fv.empty':'There are no steps in the plan yet.', 'fv.progress':(a, b) => `${a} of ${b} done`, 'fv.note':'Dates marked “≈” come from past years. Check them on the university website before applying.', 'fv.soon':'soon', 'fv.more':'About UniHop',
-    'st.h1':'Admission stories', 'st.sub':'How students from Kazakhstan chose a university and got in.', 'st.example':'Example, not a real person', 'st.why':'There are no real stories yet. Below is how they will look: all three cards are made up.',
+    'st.h1':'Reviews and stories', 'st.sub':'What school and university students from Kazakhstan say. Published with their consent and their parents’ consent. Reviews are shown in the language they were written in.',
     'st.tplH':'Tell yours', 'st.tpl':'Answer these questions in a few sentences:', 'st.copy':'Copy the questions', 'st.copied':'Copied', 'st.rulesH':'How we publish',
     'st.r1':'Only with your consent. If you are under 18, a parent must agree too.', 'st.r2':'No surname, photos of documents or contacts. You can change your name.', 'st.r3':'Scores and amounts only if you want. We remove a story as soon as you ask.',
     'st.send':'Send a story', 'st.soon':'Stories are not accepted yet. You can keep the questions for yourself.',
-    'land.moreH':'See more', 'land.stories':'Admission stories', 'land.guides':'Study by country'
+    'land.reviewsH':'What students say', 'land.reviewsAll':'All reviews', 'land.moreH':'See more', 'land.stories':'Reviews and stories', 'land.guides':'Study by country'
   }
 };

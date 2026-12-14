@@ -9,6 +9,7 @@ import { analyticsOn } from '../lib/analytics.js';
 
 /* The personal-account home is loaded only after the test; a first visit downloads just the landing page. */
 const Dashboard = lazy(() => import('./Dashboard.jsx'));
+const ReviewCards = lazy(() => import('../components/ReviewCards.jsx'));   // the reviews are not part of the first screen
 
 export default function Home(){
   const { state } = useApp();
@@ -60,6 +61,11 @@ function Landing(){
             <div className="chat-form"><a className="btn" href="#koyan" style={{flex:1}}>{t('askKoyan')}</a></div>
           </div>
         </div>
+      </section>
+
+      <section className="wrap section">
+        <div className="row between" style={{alignItems:'baseline'}}><h2>{t('land.reviewsH')}</h2><a className="bold" href="#stories">{t('land.reviewsAll')} →</a></div>
+        <Suspense fallback={null}><ReviewCards ids={['kamila', 'nurlan', 'tomiris']} /></Suspense>
       </section>
 
       <section className="wrap section">

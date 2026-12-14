@@ -4,7 +4,7 @@ import { Public } from '../components/Shell.jsx';
 import Koyan from '../components/Koyan.jsx';
 import { shownStories, STORY_QUESTIONS, STORY_LINK } from '../data/stories.js';
 
-/* "Истории поступивших". Until there are real stories (with consent, no surnames) it shows three made-up examples, each marked as one. */
+/* "Отзывы и истории": real reviews, each in the language it was written in, with consent. Below: how to send one. */
 export default function Stories(){
   const { t, L } = useApp();
   const [copied, setCopied] = useState(false);
@@ -17,14 +17,13 @@ export default function Stories(){
   return (
     <Public hero={hero}>
       <div className="wrap section">
-        {list.every(s => s.example) && <p className="soft">{t('st.why')}</p>}
-        <div className="pgrid">
+        <div className="reviews">
           {list.map(s => (
-            <article key={s.id} className={'card story' + (s.example ? ' example' : '')}>
-              {s.example && <div><span className="tag soon">{t('st.example')}</span></div>}
-              <div><h3>{L(s.title)}</h3><p className="small muted">{L(s.who)}</p></div>
-              <dl className="qa">{s.qa.map(([q, a]) => <div key={q}><dt>{L(STORY_QUESTIONS[q])}</dt><dd>{L(a)}</dd></div>)}</dl>
-            </article>
+            <figure key={s.id} className="card review">
+              <blockquote lang={s.lang === 'kz' ? 'kk' : s.lang}>{s.text}</blockquote>
+              {s.qa && <dl className="qa">{s.qa.map(([q, a]) => <div key={q}><dt>{L(STORY_QUESTIONS[q])}</dt><dd>{L(a)}</dd></div>)}</dl>}
+              <figcaption><b>{s.name}</b><span className="small muted">{s.who.map(L).join(' · ')}</span></figcaption>
+            </figure>
           ))}
         </div>
         <section className="card">

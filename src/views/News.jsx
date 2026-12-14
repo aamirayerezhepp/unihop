@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useApp } from '../state/AppState.jsx';
 import { Cabinet, PageHead } from '../components/Shell.jsx';
+import ReviewCards from '../components/ReviewCards.jsx';
 import { NEWS_TYPES, upcomingNews, dayOf } from '../data/news.js';
 import { isoOf, today, parseISO, daysLeft, daysWord } from '../lib/dates.js';
 
@@ -61,6 +62,7 @@ export default function News(){
         );
       }) : <p className="empty">{t('news.empty')}</p>}
       <p className="small muted">{t('news.note')}</p>
+      <ReviewCards ids={['aigerim']} one />
     </Cabinet>
   );
 }

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useApp } from '../state/AppState.jsx';
 import { Cabinet, PageHead } from '../components/Shell.jsx';
 import ChatBox from '../components/ChatBox.jsx';
+import ReviewCards from '../components/ReviewCards.jsx';
 import { programById } from '../data/programs.js';
 import { programTitle } from '../lib/match.js';
 
@@ -70,6 +71,7 @@ export default function Letter(){
           <details key={s} className="tech"><summary>{i + 1}. {t('letter.' + s)}</summary><div className="body"><p>{t('letter.' + s + 'P')}</p></div></details>
         ))}
       </section>
+      <ReviewCards ids={['melisa']} one />
     </Cabinet>
   );
 }

@@ -112,10 +112,12 @@ ok((await api('t1', {action:'status'})).status === 500 && (await view('e'.repeat
 ok(!/u1|u2|Секрет|example|secret detail/.test(JSON.stringify(logs)) && !logs.some(e => JSON.stringify(e).includes(fourth)), 'no ids, tokens or texts in the log');
 
 /* 4. stories */
-ok(STORIES.length === 3 && STORIES.every(s => s.example === true) && shownStories().length === 3, 'three examples, all marked');
-ok(STORIES.every(s => !/\d{2,}/.test(JSON.stringify(s.qa).replace(/1[01] класс|1[01]-сынып|Grade 1[01]/g, '')) && !PROGRAMS.some(p => JSON.stringify(s).includes(p.uni))), 'examples name no universities, scores or sums');
-ok(STORIES.every(s => s.qa.every(([q, t]) => STORY_QUESTIONS[q] && t.ru && t.kz && t.en)), 'three languages');
-ok(!storyOk({id:'x'}) && !storyOk({consentAt:'2026-12-01'}) && storyOk({consentAt:'2026-12-01', adult:true}) && storyOk({consentAt:'2026-12-01', parentConsentAt:'2026-12-01'}), 'a real story needs consent, and a parent’s for minors');
+ok(STORIES.length === 17 && shownStories().length === 17 && STORIES.every(s => !s.example), 'seventeen real reviews, no made-up ones');
+ok(STORIES.every(s => s.consentAt && s.parentConsentAt && /^\S+$/.test(s.name) && ['ru', 'kz'].includes(s.lang) && s.text.length > 40 && s.who.every(w => w.ru && w.kz && w.en)), 'consents, first names only, places in three languages');
+ok(new Set(STORIES.map(s => s.id)).size === 17 && !STORIES.some(s => /@|\+7|https?:|магистратур[уы] через UniHop/i.test(s.text)), 'no contacts or links in reviews');
+ok(STORY_QUESTIONS.every(q => q.ru && q.kz && q.en), 'questions in three languages');
+const T0 = {name:'Аян', text:'x'};
+ok(!storyOk({id:'x'}) && !storyOk({...T0, consentAt:'2026-12-01'}) && storyOk({...T0, consentAt:'2026-12-01', adult:true}) && storyOk({...T0, consentAt:'2026-12-01', parentConsentAt:'2026-12-01'}) && !storyOk({...T0, name:'Аян Беков', consentAt:'2026-12-01', adult:true}), 'a real story needs consent, and a parent’s for minors');
 
 /* 5. texts and dates */
 for (const l of ['kz', 'en']) ok(Object.keys(V8[l]).sort().join() === Object.keys(V8.ru).sort().join(), 'interface texts ' + l);
