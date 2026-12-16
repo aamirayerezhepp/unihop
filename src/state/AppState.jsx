@@ -95,7 +95,7 @@ export function AppStateProvider({ children }){
 
   /* ---- language ---- */
   const lang = ['kz', 'en'].includes(state.lang) ? state.lang : 'ru';
-  useEffect(() => { document.documentElement.lang = lang === 'kz' ? 'kk' : lang; }, [lang]);
+  useEffect(() => { document.documentElement.lang = lang === 'kz' ? 'kk' : lang; document.title = translate(lang, 'meta.title'); }, [lang]);
   const t = useCallback((key, ...args) => translate(lang, key, ...args), [lang]);
   const L = useCallback(v => pick(lang, v), [lang]);
   const setLang = useCallback(l => update(s => { s.lang = l; }), [update]);

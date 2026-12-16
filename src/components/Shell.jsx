@@ -52,7 +52,7 @@ export function Public({ hero, children }){
         <div className="wrap topbar">
           <a href="#home" className="brand"><Logo variant="pub" onYellow /></a>
           <div className="top-right">
-            <nav className="pubnav" aria-label="UniHop"><a href="#news">{t('nav.news')}</a><a href="#unis">{t('nav.unis')}</a><a href="#grants">{t('nav.grants')}</a><a href="#koyan">{t('nav.koyan')}</a><a href="#care">{t('nav.care')}</a></nav>
+            <nav className="pubnav" aria-label="UniHop"><a href="#news">{t('nav.news')}</a><a href="#unis">{t('nav.unis')}</a><a href="#grants">{t('nav.grants')}</a><a href="#koyan">{t('nav.koyan')}</a><a href="#care">{t('nav.care')}</a><a href="#about">{t('nav.about')}</a></nav>
             <LangSwitch />
             {!state.profile && account.status === 'signedOut' && <GoogleButton compact />}
             {state.profile && <a className="btn ink sm" href="#home">{t('nav.cabinet')}</a>}

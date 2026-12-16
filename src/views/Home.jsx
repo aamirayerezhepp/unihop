@@ -76,7 +76,7 @@ function Landing(){
         </nav>
       </section>
 
-      <footer className="wrap foot">{t('land.foot')}{analyticsOn() && <><br />{t('an.note')}</>}</footer>
+      <footer className="wrap foot"><a className="bold" href="#about">{t('nav.about')}</a><br />{t('land.foot')}{analyticsOn() && <><br />{t('an.note')}</>}</footer>
     </Public>
   );
 }
