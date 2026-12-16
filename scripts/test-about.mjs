@@ -13,6 +13,7 @@ for (const l of ['kz', 'en']) ok(Object.keys(V9[l]).sort().join() === Object.key
 for (const l of ['ru', 'kz', 'en']) ok(STRINGS[l]['nav.about'] && typeof STRINGS[l]['ab.d1'] === 'function' && STRINGS[l]['ab.d1'](14).includes('14'), 'merged ' + l);
 ok(read('src/views/About.jsx').includes(`WORLD_COUNT = ${WORLD.length};`), `the page says how many universities the world list has (${WORLD.length})`);
 ok(!/@|https?:/.test(JSON.stringify(V9)), 'no addresses in the texts: the contact lives in src/data/about.js');
+ok(['ru', 'kz', 'en'].every(l => CREATOR.name[l] && CREATOR.school[l] && CREATOR.before.every(x => x[l])), 'the author in three languages');
 ok(CREATOR.contact === '' || /^(https:\/\/|mailto:)/.test(CREATOR.contact), 'the contact is a link or an email address');
 
 const html = read('index.html');

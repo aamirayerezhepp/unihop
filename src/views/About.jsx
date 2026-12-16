@@ -26,15 +26,7 @@ export default function About(){
       <div className="wrap section about">
         <section className="stack"><h2>{t('ab.whatH')}</h2><p className="measure">{t('ab.what')}</p></section>
 
-        {hasCreator() && (
-          <section className="card about-who">
-            <h2>{t('ab.whoH')}</h2>
-            <p><b>{c.name}</b>{[c.city, c.school].map(show).filter(Boolean).map(x => ` · ${x}`).join('')}</p>
-            {show(c.bio) && <p className="muted">{L(c.bio)}</p>}
-          </section>
-        )}
-
-        <section className="stack"><h2>{t('ab.whyH')}</h2><p className="measure">{t('ab.why')}</p>{show(c.why) && <p className="measure">{L(c.why)}</p>}</section>
+        <section className="stack"><h2>{t('ab.whyH')}</h2><p className="measure">{t('ab.why')}</p></section>
 
         <section className="stack">
           <h2>{t('ab.dataH')}</h2>
@@ -54,6 +46,16 @@ export default function About(){
         </section>
 
         <section className="stack"><h2>{t('ab.stackH')}</h2><p>{t('ab.stack')}</p></section>
+
+        {hasCreator() && (
+          <section className="card about-who">
+            <h2>{t('ab.whoH')}</h2>
+            <div><p className="about-name">{L(c.name)}</p><p className="muted">{[c.city, c.school].map(show).filter(Boolean).join(' · ')}</p></div>
+            {show(c.hobbies) && <p><b>{t('ab.hobbies')}:</b> {L(c.hobbies)}</p>}
+            {show(c.applying) && <p>{L(c.applying)}</p>}
+            {c.before && c.before.length > 0 && <><h3>{t('ab.beforeH')}</h3><ul className="bullets about-list">{c.before.map((x, i) => <li key={i}>{L(x)}</li>)}</ul></>}
+          </section>
+        )}
 
         {contact && (
           <section className="card about-who"><h2>{t('ab.contactH')}</h2><p><a className="bold" href={contact} target="_blank" rel="noopener">{c.contactLabel || contact.replace(/^mailto:/, '')}</a></p></section>

@@ -469,5 +469,6 @@ details.tech .body{color:var(--muted);margin-top:8px;max-width:62ch;display:flex
 .famview{max-width:860px}
 .about{max-width:900px}
 .about-list{font-size:16px}
-.about-who p{overflow-wrap:anywhere}
+.about-who p,.about-who li{overflow-wrap:anywhere}
+.about-name{font:700 clamp(20px,3vw,26px)/1.2 var(--f-display)}
 @media (max-width:460px){h1.sm.fit{font-size:max(17px,5.3vw)}}
